@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignments - Student Performance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/main.js}" defer></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+
+        <div class="nav-links">
+            <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+            <a href="/viewStudents" class="nav-link">Students</a>
+            <a href="/viewMarks" class="nav-link">Marks</a>
+            <a href="/attendance" class="nav-link">Attendance</a>
+
+            <!-- Theme Toggle -->
+            <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
+
+            <div class="nav-profile">
+                <span class="role-badge role-admin">Admin</span>
+                <span style="font-weight:700; font-size:0.9rem;">Administrator</span>
+            </div>
+
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="margin-bottom: 0.25rem;">📚 Assignment Records</h1>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">Track and manage student assignment scores and submissions.</p>
+            </div>
+            <a href="/addAssignment" class="btn btn-primary">➕ Add Assignment</a>
+        </div>
+
+        <!-- Filter & Search Section -->
+        <div class="table-actions">
+            <!-- Client side search wrapper -->
+            <div class="search-box">
+                <svg class="search-icon-svg" viewBox="0 0 20 20">
+                    <path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/>
+                </svg>
+                <input type="text" 
+                       class="search-input" 
+                       placeholder="Instant search by student or title...">
+            </div>
+            
+            <a href="/assignment" class="btn btn-secondary btn-sm">Reset View</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Assignment Title</th>
+                        <th style="text-align: center; width: 120px;">Score</th>
+                        <th style="text-align: center; width: 120px;">Maximum</th>
+                        <th style="text-align: center; width: 220px;">Percentage Ratio</th>
+                        <th class="no-sort" style="text-align: right; padding-right: 2.5rem; width: 160px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="a : ${assignment}">
+                        <td>
+                            <div style="font-weight: 700;" th:text="${a.student.name}"></div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);" th:text="${a.student.email}"></div>
+                        </td>
+                        <td th:text="${a.title}" style="font-weight: 700;"></td>
+                        <td th:text="${a.marksObtained}" style="text-align: center; font-weight: 700;"></td>
+                        <td th:text="${a.maxMarks}" style="text-align: center; font-weight: 700;"></td>
+                        <td style="text-align: center;">
+                            <span th:text="${#numbers.formatDecimal(a.percentage, 1, 1)} + '%'" style="font-weight: 700;"></span>
+                            <div class="progress-bar-container" style="max-width: 160px; margin: 0.25rem auto 0;">
+                                <div class="progress-bar-fill" th:style="'width: ' + ${a.percentage} + '%'"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; justify-content: flex-end; gap: 0.5rem; padding-right: 1rem;">
+                                <a th:href="@{/deleteAssignment/{id}(id=${a.id})}" class="btn btn-danger btn-sm">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(assignment)}">
+                        <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                            No assignments recorded yet. Add one above!
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

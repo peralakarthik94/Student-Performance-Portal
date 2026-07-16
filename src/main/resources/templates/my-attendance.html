@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Attendance - Student Performance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/main.js}" defer></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/performance" class="nav-link">Report Card</a>
+
+            <!-- Theme Toggle -->
+            <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
+
+            <div class="nav-profile" sec:authorize="isAuthenticated()">
+                <span class="role-badge role-student">Student</span>
+                <span sec:authentication="name" style="font-weight:700; font-size:0.9rem;">User</span>
+            </div>
+
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div style="margin-bottom: 2rem;">
+            <h1>📅 My Attendance</h1>
+            <p style="color: var(--text-secondary); font-weight: 500;">Monitor your lecture attendance percentages and standing status.</p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">Total Lectures</th>
+                        <th style="text-align: center;">Attended Classes</th>
+                        <th style="text-align: center; width: 300px;">Attendance Ratio</th>
+                        <th style="width: 150px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="a : ${attendance}">
+                        <td th:text="${a.totalClasses}" style="text-align: center; font-weight: 700;"></td>
+                        <td th:text="${a.attendedClasses}" style="text-align: center; font-weight: 700;"></td>
+                        <td style="text-align: center;">
+                            <span th:text="${#numbers.formatDecimal(a.percentage, 1, 1)} + '%'" style="font-weight: 700;"></span>
+                            <div class="progress-bar-container" style="max-width: 200px; margin: 0.25rem auto 0;">
+                                <div class="progress-bar-fill" th:style="'width: ' + ${a.percentage} + '%'"
+                                     th:classappend="${a.percentage < 75} ? 'bg-danger' : 'bg-success'"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:if="${a.percentage >= 75}" class="role-badge role-student">Good</span>
+                            <span th:if="${a.percentage < 75}" class="role-badge role-admin">Low</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(attendance)}">
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                            No attendance records logged yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

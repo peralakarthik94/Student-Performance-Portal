@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Student - Student Performance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a sec:authorize="hasRole('ADMIN')" href="/viewStudents" class="nav-link">Students</a>
+            <a sec:authorize="hasRole('ADMIN')" href="/viewMarks" class="nav-link">Marks</a>
+            
+            <div class="nav-profile" sec:authorize="isAuthenticated()">
+                <span sec:authorize="hasRole('ADMIN')" class="role-badge role-admin">Admin</span>
+                <span sec:authorize="hasRole('STUDENT')" class="role-badge role-student">Student</span>
+                <span sec:authentication="name" style="font-weight:600; font-size:0.9rem;">User</span>
+            </div>
+            
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm" style="border:none; cursor:pointer;">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="form-container">
+            <div class="card">
+                <h1 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary);" th:text="${student.id != null} ? '✏️ Edit Student Profile' : '➕ Add Student Profile'">Add Student</h1>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">Enter the student's personal and academic details below.</p>
+                
+                <form th:action="@{/saveStudent}" th:object="${student}" method="post">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="e.g., John Doe" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="e.g., john.doe@school.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Portal Password</label>
+                        <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="Choose a temporary password" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="department">Department</label>
+                            <input type="text" id="department" th:field="*{department}" class="form-control" placeholder="e.g., Computer Science" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="year">Academic Year</label>
+                            <input type="number" id="year" th:field="*{year}" min="1" max="5" class="form-control" placeholder="e.g., 3" required>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">Save Student</button>
+                        <a href="/viewStudents" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

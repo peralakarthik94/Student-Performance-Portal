@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Add Quiz</title>
+
+<link rel="stylesheet" th:href="@{/css/style.css}">
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+<a href="/" class="nav-brand">
+🎓 Student Performance Portal
+</a>
+
+<div class="nav-links">
+
+<a href="/admin/dashboard">Dashboard</a>
+
+<form th:action="@{/logout}" method="post">
+
+<button class="btn btn-secondary btn-sm">
+Logout
+</button>
+
+</form>
+
+</div>
+
+</nav>
+
+<div class="main-content">
+
+<h1>📝 Add Quiz</h1>
+
+<br>
+
+<form th:action="@{/saveQuiz}" method="post" th:object="${quiz}">
+
+<label>Select Student</label>
+
+<select name="studentId" class="form-control" required>
+
+<option value="">Select Student</option>
+
+<option
+th:each="s : ${students}"
+th:value="${s.id}"
+th:text="${s.name}">
+</option>
+
+</select>
+
+<br>
+
+<label>Quiz Title</label>
+
+<input
+type="text"
+th:field="*{title}"
+class="form-control"
+required>
+
+<br>
+
+<label>Marks Obtained</label>
+
+<input
+type="number"
+th:field="*{marksObtained}"
+class="form-control"
+required>
+
+<br>
+
+<label>Maximum Marks</label>
+
+<input
+type="number"
+th:field="*{maxMarks}"
+class="form-control"
+required>
+
+<br>
+
+<button class="btn btn-primary">
+
+Save Quiz
+
+</button>
+
+</form>
+
+</div>
+
+</body>
+
+</html>

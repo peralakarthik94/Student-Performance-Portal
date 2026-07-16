@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Report - Student Performance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/main.js}" defer></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+        
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a sec:authorize="hasRole('ADMIN')" href="/viewStudents" class="nav-link">Students</a>
+            <a sec:authorize="hasRole('ADMIN')" href="/viewMarks" class="nav-link">Marks</a>
+            
+            <!-- Theme Toggle -->
+            <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
+
+            <div class="nav-profile" sec:authorize="isAuthenticated()">
+                <span sec:authorize="hasRole('ADMIN')" class="role-badge role-admin">Admin</span>
+                <span sec:authorize="hasRole('STUDENT')" class="role-badge role-student">Student</span>
+                <span sec:authentication="name" style="font-weight:700; font-size:0.9rem;">User</span>
+            </div>
+            
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h1 style="margin-bottom: 2rem;">Academic Report Card</h1>
+        
+        <div class="performance-grid">
+            
+            <!-- Left Column: Profile Card -->
+            <div class="profile-card">
+                <div class="profile-avatar" th:text="${#strings.substring(student.name, 0, 1)}">S</div>
+                <h3 class="profile-name" th:text="${student.name}">Student Name</h3>
+                <p class="profile-meta" th:text="${student.email}">student@email.com</p>
+                
+                <!-- Grade Badge -->
+                <div class="grade-badge-lg" 
+                     th:classappend="${grade == 'A+' || grade == 'A'} ? 'grade-a' : (${grade == 'B'} ? 'grade-b' : (${grade == 'C'} ? 'grade-c' : (${grade == 'D'} ? 'grade-d' : 'grade-f')))" 
+                     th:text="${grade}">-</div>
+                
+                <p style="font-weight: 800; color: var(--text-secondary); margin-bottom: 1.5rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em;">
+                    Overall Grade
+                </p>
+                
+                <div class="profile-detail">
+                    <span>Department</span>
+                    <span th:text="${student.department}">Computer Science</span>
+                </div>
+                <div class="profile-detail">
+                    <span>Academic Year</span>
+                    <span th:text="'Year ' + ${student.year}">Year 3</span>
+                </div>
+                <div class="profile-detail">
+                    <span>Profile ID</span>
+                    <span th:text="${student.id}">ID</span>
+                </div>
+                
+                <div style="margin-top: 2rem;" sec:authorize="hasRole('ADMIN')">
+                    <a href="/viewStudents" class="btn btn-secondary" style="width: 100%;">Back to List</a>
+                </div>
+                <div style="margin-top: 2rem;" sec:authorize="hasRole('STUDENT')">
+                    <a href="/" class="btn btn-secondary" style="width: 100%;">Back to Dashboard</a>
+                </div>
+            </div>
+            
+            <!-- Right Column: Stats & Grades Table -->
+            <div>
+                <!-- Statistics Summary Cards -->
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <div class="summary-label">Cumulative Score</div>
+                        <div class="summary-value" th:text="${total}">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Average Score</div>
+                        <div class="summary-value" th:text="${#numbers.formatDecimal(average, 1, 2)}">0.00</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Percentage</div>
+                        <div class="summary-value" th:text="${#numbers.formatDecimal(percentage, 1, 2)} + '%'">0.0%</div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Subject Chart -->
+                <div class="chart-card" style="margin-bottom: 2rem;" th:if="${not #lists.isEmpty(marksList)}">
+                    <h3 style="align-self: flex-start; font-weight: 700; margin-bottom: 1rem;">Subject Performance Metrics</h3>
+                    <div class="chart-canvas-container" style="height: 250px;">
+                        <canvas id="studentPerformanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Detailed Course Grades Table -->
+                <h2>Subject Grades</h2>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th style="text-align: center;">Semester</th>
+                                <th>Exam Type</th>
+                                <th style="width: 280px; text-align: center;">Marks Obtained</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m : ${marksList}">
+                                <td th:text="${m.subject}" style="font-weight: 700;">Subject</td>
+                                <td th:text="${m.semester}" style="text-align: center; font-weight: 700;">Semester</td>
+                                <td>
+                                    <span class="role-badge" 
+                                          th:classappend="${m.examType == 'Semester'} ? 'role-student' : 'role-admin'"
+                                          th:text="${m.examType}">Exam Type</span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+                                        <div class="progress-bar-container" style="flex: 1; margin-top: 0;">
+                                            <div class="progress-bar-fill" th:style="'width: ' + (${m.marks} * 100.0 / ${m.maxMarks}) + '%'"></div>
+                                        </div>
+                                        <span class="score-text" th:text="${m.marks} + '/' + ${m.maxMarks}">85/100</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(marksList)}">
+                                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                                    No grade entries recorded yet for this student.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- Inline Chart.js script -->
+    <script th:if="${not #lists.isEmpty(marksList)}" th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            // Retrieve subject names and marks values dynamically
+            /*[[${marksList}]]*/
+            const marksData = /*[[${marksList}]]*/ [];
+            
+            const subjects = marksData.map(m => m.subject);
+            const percentages = marksData.map(m => (m.marks * 100.0) / m.maxMarks);
+
+            const chartColors = {
+                light: {
+                    color: '#4f46e5',
+                    background: 'rgba(79, 70, 229, 0.25)',
+                    text: '#475569',
+                    grid: '#e2e8f0'
+                },
+                dark: {
+                    color: '#818cf8',
+                    background: 'rgba(129, 140, 248, 0.25)',
+                    text: '#cbd5e1',
+                    grid: '#334155'
+                },
+                cyberpunk: {
+                    color: '#39ff14',
+                    background: 'rgba(57, 255, 20, 0.15)',
+                    text: '#00f0ff',
+                    grid: '#bc13fe'
+                }
+            };
+
+            function getThemeColors() {
+                const theme = document.documentElement.getAttribute('data-theme') || 'light';
+                return chartColors[theme] || chartColors.light;
+            }
+
+            const themeConfig = getThemeColors();
+            const ctx = document.getElementById('studentPerformanceChart').getContext('2d');
+
+            let perfChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: subjects,
+                    datasets: [{
+                        label: 'Score Percentage (%)',
+                        data: percentages,
+                        backgroundColor: themeConfig.background,
+                        borderColor: themeConfig.color,
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: themeConfig.text
+                            },
+                            grid: {
+                                color: themeConfig.grid
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: themeConfig.text
+                            },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Handle theme button dynamic color shifts
+            const themeBtn = document.getElementById('themeToggle');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    setTimeout(() => {
+                        const newColors = getThemeColors();
+                        
+                        perfChart.data.datasets[0].borderColor = newColors.color;
+                        perfChart.data.datasets[0].backgroundColor = newColors.background;
+                        perfChart.options.scales.y.ticks.color = newColors.text;
+                        perfChart.options.scales.y.grid.color = newColors.grid;
+                        perfChart.options.scales.x.ticks.color = newColors.text;
+                        perfChart.update();
+                    }, 50);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

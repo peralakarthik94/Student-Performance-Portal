@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Marks - Student Performance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a sec:authorize="hasRole('ADMIN')" href="/viewStudents" class="nav-link">Students</a>
+            <a sec:authorize="hasRole('ADMIN')" href="/viewMarks" class="nav-link">Marks</a>
+            
+            <div class="nav-profile" sec:authorize="isAuthenticated()">
+                <span sec:authorize="hasRole('ADMIN')" class="role-badge role-admin">Admin</span>
+                <span sec:authorize="hasRole('STUDENT')" class="role-badge role-student">Student</span>
+                <span sec:authentication="name" style="font-weight:600; font-size:0.9rem;">User</span>
+            </div>
+            
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm" style="border:none; cursor:pointer;">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="form-container">
+            <div class="card">
+                <h1 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary);" th:text="${marks.id != null} ? '✏️ Edit Marks Record' : '📝 Add Marks Entry'">Add Marks</h1>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">Fill out the academic evaluation details below.</p>
+                
+                <form th:action="@{/saveMarks}" th:object="${marks}" method="post">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="form-group">
+                        <label for="student">Select Student</label>
+                        <select id="student" th:field="*{student.id}" class="form-control" required>
+                            <option value="" disabled selected>-- Choose Student --</option>
+                            <option th:each="std : ${students}" 
+                                    th:value="${std.id}" 
+                                    th:text="${std.name + ' (ID: ' + std.id + ' - ' + std.department + ')'}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject">Subject / Course Name</label>
+                        <input type="text" id="subject" th:field="*{subject}" class="form-control" placeholder="e.g., Data Structures" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="marksObtained">Marks Obtained</label>
+                            <input type="number" id="marksObtained" th:field="*{marks}" min="0" class="form-control" placeholder="e.g., 85" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="maxMarks">Maximum Marks</label>
+                            <input type="number" id="maxMarks" th:field="*{maxMarks}" min="1" class="form-control" placeholder="e.g., 100" required>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="semester">Semester</label>
+                            <input type="number" id="semester" th:field="*{semester}" min="1" max="8" class="form-control" placeholder="e.g., 5" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="examType">Exam Type</label>
+                            <select id="examType" th:field="*{examType}" class="form-control" required>
+                                <option value="Mid-1">Mid-1</option>
+                                <option value="Mid-2">Mid-2</option>
+                                <option value="Semester">Semester End</option>
+                                <option value="Internal">Internal Assessment</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">Save Marks</button>
+                        <a href="/viewMarks" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

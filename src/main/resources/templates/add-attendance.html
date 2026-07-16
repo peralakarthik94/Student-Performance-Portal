@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Add Attendance</title>
+
+<link rel="stylesheet" th:href="@{/css/style.css}">
+
+</head>
+
+<body class="bg-primary">
+
+<div class="auth-wrapper">
+
+<div class="auth-card">
+
+<h2>
+
+📅 Add Attendance
+
+</h2>
+
+<form
+th:action="@{/saveAttendance}"
+method="post">
+
+<div class="form-group">
+
+<label>
+
+Student
+
+</label>
+
+<select
+name="studentId"
+class="form-control">
+
+<option
+th:each="s:${students}"
+th:value="${s.id}"
+th:text="${s.name}">
+
+</option>
+
+</select>
+
+</div>
+
+<div class="form-group">
+
+<label>
+
+Total Classes
+
+</label>
+
+<input
+type="number"
+name="totalClasses"
+class="form-control"
+required>
+
+</div>
+
+<div class="form-group">
+
+<label>
+
+Attended Classes
+
+</label>
+
+<input
+type="number"
+name="attendedClasses"
+class="form-control"
+required>
+
+</div>
+
+<br>
+
+<button
+type="submit"
+class="btn btn-primary"
+style="width:100%;">
+
+Save Attendance
+
+</button>
+
+<br><br>
+
+<a
+href="/attendance"
+class="btn btn-secondary"
+style="width:100%; display:block; text-align:center;">
+
+Back
+
+</a>
+
+</form>
+
+</div>
+
+</div>
+
+</body>
+
+</html>
