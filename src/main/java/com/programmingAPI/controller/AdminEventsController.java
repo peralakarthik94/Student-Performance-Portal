@@ -21,6 +21,12 @@ public class AdminEventsController {
     @Autowired
     private ActivityLogService activityLogService;
 
+    @Autowired
+    private com.programmingAPI.service.EmailService emailService;
+
+    @Autowired
+    private com.programmingAPI.service.StudentService studentService;
+
     @GetMapping
     public String viewEvents(Model model) {
         model.addAttribute("events", upcomingEventService.getAllEvents());
@@ -34,12 +40,24 @@ public class AdminEventsController {
     }
 
     @PostMapping("/save")
-    public String saveEvent(@ModelAttribute UpcomingEvent event) {
+    public String saveEvent(@ModelAttribute UpcomingEvent event, org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
         boolean isNew = event.getId() == null;
         upcomingEventService.saveEvent(event);
 
         if (isNew) {
             activityLogService.logActivity("ADMIN", "Created Upcoming Event: " + event.getTitle());
+            boolean allEmailsSent = true;
+            for (com.programmingAPI.entity.Student student : studentService.getAllStudents()) {
+                boolean sent = emailService.sendEventAlertEmail(student.getEmail(), student.getName(), event.getTitle(), event.getDescription());
+                if (!sent) {
+                    allEmailsSent = false;
+                }
+            }
+            if (allEmailsSent) {
+                redirectAttributes.addFlashAttribute("success_email", "Event created and email notifications sent to all students.");
+            } else {
+                redirectAttributes.addFlashAttribute("error_email", "Event created, but failed to send some email notifications.");
+            }
         } else {
             activityLogService.logActivity("ADMIN", "Updated Upcoming Event: " + event.getTitle());
         }

@@ -53,7 +53,8 @@ public class QuizController {
 
     @PostMapping("/saveQuiz")
     public String saveQuiz(@ModelAttribute Quiz quiz,
-                           @RequestParam Long studentId) {
+                           @RequestParam Long studentId,
+                           org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
 
         Student student = studentService.getStudentById(studentId).get();
 
@@ -69,7 +70,12 @@ public class QuizController {
         if (quiz.getStudent() != null) {
             notificationService.addNotification("Quiz Added: " + quiz.getTitle() + " - " + quiz.getMarksObtained() + "/" + quiz.getMaxMarks() + " (" + String.format("%.1f", quiz.getPercentage()) + "%)", quiz.getStudent());
             activityLogService.logActivity("ADMIN", "Quiz Added: Student " + quiz.getStudent().getName() + ", Quiz: " + quiz.getTitle());
-            emailService.sendQuizAlertEmail(quiz.getStudent().getEmail(), quiz.getStudent().getName(), quiz.getTitle(), quiz.getMaxMarks());
+            boolean emailSent = emailService.sendQuizAlertEmail(quiz.getStudent().getEmail(), quiz.getStudent().getName(), quiz.getTitle(), quiz.getMaxMarks());
+            if (emailSent) {
+                redirectAttributes.addFlashAttribute("success_email", "Email notification sent successfully.");
+            } else {
+                redirectAttributes.addFlashAttribute("error_email", "Failed to send email notification.");
+            }
         }
 
         return "redirect:/quiz";
@@ -96,7 +102,7 @@ public class QuizController {
         }
 
         model.addAttribute(
-                "quiz",
+                "myQuizzes",
                 quizService.getStudentQuiz(student.getId())
         );
 

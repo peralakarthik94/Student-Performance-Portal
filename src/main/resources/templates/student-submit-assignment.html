@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Submit assignment online.">
+    <title>Submit Assignment - Student Performance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/main.js}" defer></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+        <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/myAssignment" class="nav-link">My Assignments</a>
+            <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
+            <div class="nav-profile" sec:authorize="isAuthenticated()">
+                <span class="role-badge role-student">Student</span>
+                <span sec:authentication="name" style="font-weight:600; font-size:0.85rem; color: #faf8f1;">User</span>
+            </div>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm" style="border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-header-text">
+                <h1>Submit Assignment</h1>
+                <p th:text="'Submit file for: ' + ${assignment.title}"></p>
+            </div>
+            <a href="/myAssignment" class="btn btn-secondary">← Back</a>
+        </div>
+
+        <div th:if="${success}" class="alert alert-success" style="padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px; color: #3c763d; background-color: #dff0d8; border-color: #d6e9c6;">
+            <span th:text="${success}"></span>
+        </div>
+        <div th:if="${error}" class="alert alert-danger" style="padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px; color: #a94442; background-color: #f2dede; border-color: #ebccd1;">
+            <span th:text="${error}"></span>
+        </div>
+
+        <div class="card" style="max-width: 600px; margin: 0 auto; padding: 2rem;">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Assignment Details</h2>
+            <div style="margin-bottom: 1rem; color: var(--text-secondary);">
+                <strong>Title:</strong> <span th:text="${assignment.title}"></span><br>
+                <strong>Max Marks:</strong> <span th:text="${assignment.maxMarks}"></span>
+            </div>
+
+            <div th:if="${existingSubmission == null}">
+                <form th:action="@{|/student/assignments/${assignment.id}/submit?${_csrf.parameterName}=${_csrf.token}|}" method="post" enctype="multipart/form-data">
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label for="file" class="form-label">Upload File (Max 5MB)</label>
+                        <input type="file" id="file" name="file" class="form-control" accept=".pdf,.doc,.docx,.zip" required>
+                        <small style="color: var(--text-muted); display: block; margin-top: 0.5rem;">Allowed types: PDF, DOC, DOCX, ZIP.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Upload & Submit</button>
+                </form>
+            </div>
+
+            <div th:if="${existingSubmission != null}" style="text-align: center; padding: 2rem 0;">
+                <span class="role-badge" style="background-color: var(--success-light); color: var(--success); font-size: 1rem; padding: 0.5rem 1rem; margin-bottom: 1rem; display: inline-block;">Successfully Submitted</span>
+                <p style="color: var(--text-secondary);">
+                    <strong>File:</strong> <span th:text="${existingSubmission.fileName}"></span><br>
+                    <strong>Submitted on:</strong> <span th:text="${#temporals.format(existingSubmission.submissionDate, 'yyyy-MM-dd HH:mm')}"></span>
+                </p>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -27,6 +27,9 @@ public class AdminNotificationsController {
     @Autowired
     private ActivityLogService activityLogService;
 
+    @Autowired
+    private com.programmingAPI.service.EmailService emailService;
+
     @GetMapping
     public String viewNotifications(Model model) {
         model.addAttribute("notifications", notificationService.getAllNotifications());
@@ -52,7 +55,8 @@ public class AdminNotificationsController {
     public String saveNotification(@ModelAttribute Notification notification,
                                    @RequestParam(value = "targetStudentEmail", required = false) String targetStudentEmail,
                                    @RequestParam(value = "targetDepartment", required = false) String targetDepartment,
-                                   @RequestParam("visibilityType") String visibilityType) {
+                                   @RequestParam("visibilityType") String visibilityType,
+                                   org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
         
         Student student = null;
         if ("STUDENT".equalsIgnoreCase(visibilityType) && targetStudentEmail != null && !targetStudentEmail.isEmpty()) {
@@ -68,6 +72,29 @@ public class AdminNotificationsController {
         notificationService.addNotification(notification.getTitle(), notification.getMessage(), notification.getVisibleTo(), student);
 
         activityLogService.logActivity("ADMIN", "Created Notification: " + notification.getTitle() + " (Target: " + notification.getVisibleTo() + ")");
+
+        boolean allEmailsSent = true;
+        if ("STUDENT".equalsIgnoreCase(visibilityType) && student != null) {
+            allEmailsSent = emailService.sendNotificationAlertEmail(student.getEmail(), student.getName(), notification.getTitle(), notification.getMessage());
+        } else if ("DEPARTMENT".equalsIgnoreCase(visibilityType) && targetDepartment != null) {
+            for (Student s : studentService.getAllStudents()) {
+                if (targetDepartment.equalsIgnoreCase(s.getDepartment())) {
+                    boolean sent = emailService.sendNotificationAlertEmail(s.getEmail(), s.getName(), notification.getTitle(), notification.getMessage());
+                    if (!sent) allEmailsSent = false;
+                }
+            }
+        } else {
+            for (Student s : studentService.getAllStudents()) {
+                boolean sent = emailService.sendNotificationAlertEmail(s.getEmail(), s.getName(), notification.getTitle(), notification.getMessage());
+                if (!sent) allEmailsSent = false;
+            }
+        }
+
+        if (allEmailsSent) {
+            redirectAttributes.addFlashAttribute("success_email", "Notification published and emails sent successfully.");
+        } else {
+            redirectAttributes.addFlashAttribute("error_email", "Notification published, but failed to send some emails.");
+        }
 
         return "redirect:/admin/notifications";
     }

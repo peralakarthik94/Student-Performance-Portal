@@ -313,25 +313,25 @@ public class StudentController {
         }
 
         List<Marks> marksList = marksService.getMarksByStudentId(student.getId());
-        int total = 0;
-        for (Marks m : marksList) {
-            total += m.getMarks();
-        }
+        List<Attendance> attendanceList = attendanceService.getStudentAttendance(student.getId());
+        List<Assignment> assignmentList = assignmentService.getStudentAssignments(student.getId());
+        List<Quiz> quizList = quizService.getStudentQuiz(student.getId());
+        List<Prediction> predictions = predictionService.getStudentPredictions(student.getId());
 
-        double average = 0;
-        if (!marksList.isEmpty()) {
-            average = (double) total / marksList.size();
-        }
-
-        double percentage = average;
-        String grade = calculateGrade(percentage);
+        double avgMarks = marksList.isEmpty() ? 0.0 : marksList.stream().mapToDouble(m -> (m.getMarks() * 100.0) / m.getMaxMarks()).average().orElse(0.0);
+        double avgAttendance = attendanceList.isEmpty() ? 0.0 : attendanceList.stream().mapToDouble(Attendance::getPercentage).average().orElse(0.0);
+        double avgAssignment = assignmentList.isEmpty() ? 0.0 : assignmentList.stream().mapToDouble(Assignment::getPercentage).average().orElse(0.0);
+        double avgQuiz = quizList.isEmpty() ? 0.0 : quizList.stream().mapToDouble(Quiz::getPercentage).average().orElse(0.0);
+        
+        String latestPrediction = predictions.isEmpty() ? "No Prediction Computed" : predictions.get(predictions.size() - 1).getPrediction();
+        List<String> suggestions = calculateAiSuggestions(avgMarks, avgAttendance, avgAssignment, avgQuiz, latestPrediction);
 
         model.addAttribute("student", student);
         model.addAttribute("marksList", marksList);
-        model.addAttribute("total", total);
-        model.addAttribute("average", average);
-        model.addAttribute("percentage", percentage);
-        model.addAttribute("grade", grade);
+        model.addAttribute("avgMarks", avgMarks);
+        model.addAttribute("avgAttendance", avgAttendance);
+        model.addAttribute("prediction", latestPrediction);
+        model.addAttribute("suggestions", suggestions);
 
         return "performance";
     }
@@ -343,23 +343,25 @@ public class StudentController {
             return "redirect:/viewStudents";
         }
         List<Marks> marksList = marksService.getMarksByStudentId(student.getId());
-        int total = 0;
-        for (Marks m : marksList) {
-            total += m.getMarks();
-        }
-        double average = 0;
-        if (!marksList.isEmpty()) {
-            average = (double) total / marksList.size();
-        }
-        double percentage = average;
-        String grade = calculateGrade(percentage);
+        List<Attendance> attendanceList = attendanceService.getStudentAttendance(student.getId());
+        List<Assignment> assignmentList = assignmentService.getStudentAssignments(student.getId());
+        List<Quiz> quizList = quizService.getStudentQuiz(student.getId());
+        List<Prediction> predictions = predictionService.getStudentPredictions(student.getId());
+
+        double avgMarks = marksList.isEmpty() ? 0.0 : marksList.stream().mapToDouble(m -> (m.getMarks() * 100.0) / m.getMaxMarks()).average().orElse(0.0);
+        double avgAttendance = attendanceList.isEmpty() ? 0.0 : attendanceList.stream().mapToDouble(Attendance::getPercentage).average().orElse(0.0);
+        double avgAssignment = assignmentList.isEmpty() ? 0.0 : assignmentList.stream().mapToDouble(Assignment::getPercentage).average().orElse(0.0);
+        double avgQuiz = quizList.isEmpty() ? 0.0 : quizList.stream().mapToDouble(Quiz::getPercentage).average().orElse(0.0);
+        
+        String latestPrediction = predictions.isEmpty() ? "No Prediction Computed" : predictions.get(predictions.size() - 1).getPrediction();
+        List<String> suggestions = calculateAiSuggestions(avgMarks, avgAttendance, avgAssignment, avgQuiz, latestPrediction);
 
         model.addAttribute("student", student);
         model.addAttribute("marksList", marksList);
-        model.addAttribute("total", total);
-        model.addAttribute("average", average);
-        model.addAttribute("percentage", percentage);
-        model.addAttribute("grade", grade);
+        model.addAttribute("avgMarks", avgMarks);
+        model.addAttribute("avgAttendance", avgAttendance);
+        model.addAttribute("prediction", latestPrediction);
+        model.addAttribute("suggestions", suggestions);
 
         return "performance";
     }

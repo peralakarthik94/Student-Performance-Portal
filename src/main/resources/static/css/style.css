@@ -1410,37 +1410,112 @@ textarea.form-control {
 .mb-3 { margin-bottom: 1.5rem; }
 
 /* ============================================
-   Responsive Utilities
+   Responsive Utilities & Breakpoints
    ============================================ */
 
-@media (max-width: 576px) {
-    h1 { font-size: 1.75rem; }
-    h2 { font-size: 1.35rem; }
+/* Mobile First Base / Small tweaks */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
 
+@media (max-width: 1200px) {
     .dashboard-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr) !important;
     }
-
-    .stats-row {
-        grid-template-columns: 1fr 1fr;
-    }
-
     .charts-grid {
         grid-template-columns: 1fr;
     }
+}
 
-    .auth-card {
-        padding: 2rem 1.5rem;
+@media (max-width: 992px) {
+    .main-content {
+        padding: 1.5rem;
+    }
+    .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .page-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .page-header > .btn, .page-header > div > .btn {
+        width: 100%;
+        margin-top: 1rem;
+    }
+    .navbar {
+        padding: 0.75rem 1rem;
+    }
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        background: var(--bg-navbar);
+        padding: 1rem;
+        gap: 0.5rem;
+        z-index: 1000;
+        box-shadow: var(--shadow-md);
+    }
+    .nav-links.active {
+        display: flex;
+    }
+    .nav-hamburger {
+        display: block;
+        background: none;
+        border: none;
+        color: var(--text-on-dark);
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 768px) {
+    h1 { font-size: 1.75rem; }
+    h2 { font-size: 1.35rem; }
+    
+    .dashboard-grid {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .stats-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .card {
+        padding: 1.25rem;
     }
 
     .form-container {
         padding: 1.5rem;
         margin: 1rem auto;
+        width: 100%;
+    }
+
+    .table-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .btn {
+        padding: 0.7rem 1.2rem; /* touch friendly */
     }
 }
 
-@media (max-width: 480px) {
-    .stats-row {
-        grid-template-columns: 1fr;
+@media (max-width: 576px) {
+    .auth-card {
+        padding: 1.5rem 1rem;
+    }
+    
+    .nav-brand {
+        font-size: 1.1rem;
+    }
+    
+    .stats-card {
+        padding: 1rem;
     }
 }

@@ -33,7 +33,7 @@
                 <p>Comprehensive transcript of your semester evaluations.</p>
             </div>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <a href="/performance/download" class="btn btn-success">📥 Download PDF</a>
+                <a th:href="@{|/performance/download/${student.id}|}" class="btn btn-success">📥 Download PDF</a>
                 <a href="/" class="btn btn-secondary">← Back to Dashboard</a>
             </div>
         </div>

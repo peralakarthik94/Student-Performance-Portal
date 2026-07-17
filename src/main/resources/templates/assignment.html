@@ -35,7 +35,17 @@
                 <h1>Assignment Records</h1>
                 <p>Track and manage student assignment scores and submissions.</p>
             </div>
-            <a href="/addAssignment" class="btn btn-primary">➕ Add Assignment</a>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="/admin/assignments/submissions" class="btn btn-secondary">📁 View Submissions</a>
+                <a href="/addAssignment" class="btn btn-primary">➕ Add Assignment</a>
+            </div>
+        </div>
+
+        <div th:if="${success_email}" class="alert alert-success" style="padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px; color: #3c763d; background-color: #dff0d8; border-color: #d6e9c6;">
+            <span th:text="${success_email}"></span>
+        </div>
+        <div th:if="${error_email}" class="alert alert-danger" style="padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px; color: #a94442; background-color: #f2dede; border-color: #ebccd1;">
+            <span th:text="${error_email}"></span>
         </div>
 
         <div class="table-actions">

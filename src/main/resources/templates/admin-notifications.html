@@ -35,6 +35,13 @@
             </div>
             <a href="/admin/notifications/add" class="btn btn-primary">➕ Publish Announcement</a>
         </div>
+
+        <div th:if="${success_email}" class="alert alert-success" style="padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px; color: #3c763d; background-color: #dff0d8; border-color: #d6e9c6;">
+            <span th:text="${success_email}"></span>
+        </div>
+        <div th:if="${error_email}" class="alert alert-danger" style="padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px; color: #a94442; background-color: #f2dede; border-color: #ebccd1;">
+            <span th:text="${error_email}"></span>
+        </div>
         <div class="table-actions">
             <div class="search-box">
                 <svg class="search-icon-svg" viewBox="0 0 20 20"><path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/></svg>

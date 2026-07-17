@@ -53,7 +53,8 @@ public class AssignmentController {
 
     @PostMapping("/saveAssignment")
     public String saveAssignment(@ModelAttribute Assignment assignment,
-                                 @RequestParam Long studentId) {
+                                 @RequestParam Long studentId,
+                                 org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
 
         Student student = studentService.getStudentById(studentId).get();
 
@@ -69,7 +70,12 @@ public class AssignmentController {
         if (assignment.getStudent() != null) {
             notificationService.addNotification("Assignment Added: " + assignment.getTitle() + " - " + assignment.getMarksObtained() + "/" + assignment.getMaxMarks() + " (" + String.format("%.1f", assignment.getPercentage()) + "%)", assignment.getStudent());
             activityLogService.logActivity("ADMIN", "Assignment Added: Student " + assignment.getStudent().getName() + ", Assignment: " + assignment.getTitle());
-            emailService.sendAssignmentAlertEmail(assignment.getStudent().getEmail(), assignment.getStudent().getName(), assignment.getTitle(), assignment.getMaxMarks());
+            boolean emailSent = emailService.sendAssignmentAlertEmail(assignment.getStudent().getEmail(), assignment.getStudent().getName(), assignment.getTitle(), assignment.getMaxMarks());
+            if (emailSent) {
+                redirectAttributes.addFlashAttribute("success_email", "Email notification sent successfully.");
+            } else {
+                redirectAttributes.addFlashAttribute("error_email", "Failed to send email notification.");
+            }
         }
 
         return "redirect:/assignment";
@@ -83,6 +89,9 @@ public class AssignmentController {
         return "redirect:/assignment";
     }
 
+    @Autowired
+    private com.programmingAPI.service.AssignmentSubmissionService assignmentSubmissionService;
+
     @GetMapping("/myAssignment")
     public String myAssignment(Authentication authentication, Model model) {
 
@@ -95,9 +104,13 @@ public class AssignmentController {
         }
 
         model.addAttribute(
-                "assignment",
+                "myAssignments",
                 assignmentService.getStudentAssignments(student.getId())
         );
+
+        List<com.programmingAPI.entity.AssignmentSubmission> submissions = assignmentSubmissionService.getSubmissionsByStudent(student.getId());
+        java.util.Set<Long> submittedAssignmentIds = submissions.stream().map(s -> s.getAssignment().getId()).collect(java.util.stream.Collectors.toSet());
+        model.addAttribute("submittedAssignmentIds", submittedAssignmentIds);
 
         return "my-assignment";
     }

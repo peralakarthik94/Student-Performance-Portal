@@ -103,7 +103,7 @@
             </div>
             
             <div style="margin-left: auto; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <a href="/performance/download" class="btn btn-success btn-sm">📥 Download PDF Report</a>
+                <a th:href="@{|/performance/download/${student.id}|}" class="btn btn-success btn-sm">📥 Download PDF Report</a>
             </div>
         </div>
 

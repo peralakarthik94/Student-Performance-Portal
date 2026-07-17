@@ -61,7 +61,8 @@ public class PredictionController {
     @PostMapping("/savePrediction")
     public String savePrediction(
             @ModelAttribute Prediction prediction,
-            @RequestParam Long studentId) {
+            @RequestParam Long studentId,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
 
         Student student =
                 studentService.getStudentById(studentId).get();
@@ -90,7 +91,7 @@ public class PredictionController {
 
         } else {
 
-            prediction.setPrediction("At Risk");
+            prediction.setPrediction("Needs Improvement");
 
         }
 
@@ -98,7 +99,15 @@ public class PredictionController {
         if (prediction.getStudent() != null) {
             notificationService.addNotification("Prediction Generated: " + prediction.getPrediction() + " (Overall Score: " + String.format("%.1f", prediction.getOverall()) + "%)", prediction.getStudent());
             activityLogService.logActivity("ADMIN", "Prediction Generated: Student " + prediction.getStudent().getName() + ", Rating: " + prediction.getPrediction());
-            emailService.sendPredictionAlertEmail(prediction.getStudent().getEmail(), prediction.getStudent().getName(), prediction.getPrediction(), prediction.getOverall());
+            
+            if ("Needs Improvement".equals(prediction.getPrediction())) {
+                boolean emailSent = emailService.sendPredictionAlertEmail(prediction.getStudent().getEmail(), prediction.getStudent().getName(), prediction.getPrediction(), prediction.getOverall());
+                if (emailSent) {
+                    redirectAttributes.addFlashAttribute("success_email", "Prediction alert email sent successfully.");
+                } else {
+                    redirectAttributes.addFlashAttribute("error_email", "Failed to send prediction alert email.");
+                }
+            }
         }
 
         return "redirect:/prediction";

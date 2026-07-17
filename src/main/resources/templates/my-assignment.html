@@ -52,6 +52,7 @@
                         <th style="text-align: center; width: 150px;">Score</th>
                         <th style="text-align: center; width: 150px;">Maximum</th>
                         <th style="text-align: center; width: 200px;">Percentage</th>
+                        <th class="no-sort" style="text-align: right; padding-right: 2.5rem; width: 160px;">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -65,9 +66,15 @@
                                 <div class="progress-bar-fill" th:style="'width: ' + ${a.percentage} + '%'"></div>
                             </div>
                         </td>
+                        <td>
+                            <div style="display: flex; justify-content: flex-end; gap: 0.5rem; padding-right: 1rem;">
+                                <span th:if="${submittedAssignmentIds != null and submittedAssignmentIds.contains(a.id)}" class="role-badge" style="background-color: var(--success-light); color: var(--success); border: 1px solid rgba(64,145,108,0.15);">Submitted</span>
+                                <a th:unless="${submittedAssignmentIds != null and submittedAssignmentIds.contains(a.id)}" th:href="@{/student/assignments/{id}/submit(id=${a.id})}" class="btn btn-primary btn-sm">Submit</a>
+                            </div>
+                        </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(myAssignments)}">
-                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">No assignments logged for you yet.</td>
+                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 3rem;">No assignments logged for you yet.</td>
                     </tr>
                 </tbody>
             </table>

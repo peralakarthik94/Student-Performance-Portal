@@ -35,6 +35,9 @@ public class AttendanceController {
     @Autowired
     private com.programmingAPI.service.ActivityLogService activityLogService;
 
+    @Autowired
+    private com.programmingAPI.service.EmailService emailService;
+
     @GetMapping("/attendance")
     public String viewAttendance(Model model){
 
@@ -74,7 +77,8 @@ public class AttendanceController {
     @PostMapping("/saveAttendance")
     public String saveAttendance(
             @ModelAttribute Attendance attendance,
-            @RequestParam Long studentId){
+            @RequestParam Long studentId,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes){
 
 
 
@@ -103,6 +107,15 @@ public class AttendanceController {
         if (attendance.getStudent() != null) {
             notificationService.addNotification("Attendance Updated: " + String.format("%.1f", attendance.getPercentage()) + "% (" + attendance.getAttendedClasses() + "/" + attendance.getTotalClasses() + " classes)", attendance.getStudent());
             activityLogService.logActivity("ADMIN", "Attendance Added: Student " + attendance.getStudent().getName() + ", Rate: " + String.format("%.1f", attendance.getPercentage()) + "%");
+
+            if (percentage < 75.0) {
+                boolean emailSent = emailService.sendAttendanceAlertEmail(attendance.getStudent().getEmail(), attendance.getStudent().getName(), percentage);
+                if (emailSent) {
+                    redirectAttributes.addFlashAttribute("success_email", "Low attendance alert email sent successfully.");
+                } else {
+                    redirectAttributes.addFlashAttribute("error_email", "Failed to send low attendance alert email.");
+                }
+            }
         }
 
 
@@ -138,7 +151,7 @@ public class AttendanceController {
         List<Attendance> attendanceList =
                 attendanceService.getStudentAttendance(student.getId());
 
-        model.addAttribute("attendance", attendanceList);
+        model.addAttribute("myAttendance", attendanceList);
         model.addAttribute("student", student);
 
         return "my-attendance";
