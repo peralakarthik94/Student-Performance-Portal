@@ -38,7 +38,7 @@
         <form th:action="@{/savePrediction}" th:object="${prediction}" method="post" class="form-container">
             <div class="form-group">
                 <label for="student">Select Student Profile</label>
-                <select id="student" th:field="*{student}" class="form-control" required>
+                <select id="student" name="studentId" class="form-control" required>
                     <option value="" disabled selected>-- Select a Student to Analyze --</option>
                     <option th:each="s : ${students}" th:value="${s.id}" th:text="${s.name} + ' (' + ${s.email} + ')'"></option>
                 </select>

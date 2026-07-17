@@ -38,7 +38,7 @@
         <form th:action="@{/saveAssignment}" th:object="${assignment}" method="post" class="form-container">
             <div class="form-group">
                 <label for="student">Select Student</label>
-                <select id="student" th:field="*{student}" class="form-control" required>
+                <select id="student" name="studentId" class="form-control" required>
                     <option value="" disabled selected>-- Select a Student --</option>
                     <option th:each="s : ${students}" th:value="${s.id}" th:text="${s.name} + ' (' + ${s.email} + ')'"></option>
                 </select>
@@ -50,11 +50,11 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                 <div class="form-group">
                     <label for="marksObtained">Score Obtained</label>
-                    <input type="number" step="0.1" id="marksObtained" name="marksObtained" th:value="${assignment.marksObtained}" class="form-control" placeholder="e.g. 18.5" required min="0">
+                    <input type="number" id="marksObtained" name="marksObtained" th:value="${assignment.marksObtained}" class="form-control" placeholder="e.g. 18" required min="0">
                 </div>
                 <div class="form-group">
                     <label for="maxMarks">Maximum Score</label>
-                    <input type="number" step="0.1" id="maxMarks" th:field="*{maxMarks}" class="form-control" placeholder="e.g. 20" required min="1">
+                    <input type="number" id="maxMarks" th:field="*{maxMarks}" class="form-control" placeholder="e.g. 20" required min="1">
                 </div>
             </div>
             <div style="display: flex; gap: 1rem; margin-top: 2rem;">
