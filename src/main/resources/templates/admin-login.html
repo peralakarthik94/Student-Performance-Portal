@@ -1,49 +1,60 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-
-<title>Admin Login</title>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Administrator login for the Student Performance Portal.">
+    <title>Admin Login - Student Performance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/main.js}" defer></script>
 </head>
-
-
 <body>
 
+    <!-- Floating Theme Switcher -->
+    <button id="themeToggle" class="theme-switcher theme-switcher-float" title="Switch Theme">🌓</button>
 
-<h2>Admin Login</h2>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Admin Login</h2>
+                <p>Administrator access to the management portal</p>
+            </div>
 
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}">
+                An error occurred.
+            </div>
 
-<form action="/admin/login" method="post">
+            <form action="/admin/login" method="post">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" 
+                           id="username"
+                           name="username" 
+                           class="form-control" 
+                           placeholder="Enter admin username"
+                           required>
+                </div>
 
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" 
+                           id="password"
+                           name="password" 
+                           class="form-control" 
+                           placeholder="••••••••"
+                           required>
+                </div>
 
-<label>Username</label>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;">
+                    Login
+                </button>
+            </form>
 
-<input type="text" name="username">
-
-
-<br><br>
-
-
-<label>Password</label>
-
-<input type="password" name="password">
-
-
-<br><br>
-
-
-<button type="submit">
-Login
-</button>
-
-
-</form>
-
-
-<p th:text="${error}"></p>
-
+            <div class="auth-footer-link" style="margin-top: 1.25rem;">
+                <a href="/" style="color: var(--text-muted);">← Back to Home</a>
+            </div>
+        </div>
+    </div>
 
 </body>
-
 </html>

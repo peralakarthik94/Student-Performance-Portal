@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
+    initMobileNav();
     initSearch();
     initSorting();
     initDeleteConfirmation();
@@ -8,20 +9,21 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ==========================================
-   1. Theme Management (Light/Dark/Cyberpunk)
+   1. Theme Management (Light/Dark)
    ========================================== */
 function initTheme() {
     const themeToggleBtn = document.getElementById('themeToggle');
-    const themes = ['light', 'dark', 'cyberpunk'];
+    const themes = ['light', 'dark'];
     
     // Get stored theme or default to light
     let currentTheme = localStorage.getItem('theme') || 'light';
+    // Migrate from cyberpunk if stored
+    if (currentTheme === 'cyberpunk') currentTheme = 'light';
     setTheme(currentTheme);
 
     if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', () => {
-            let nextIndex = (themes.indexOf(currentTheme) + 1) % themes.length;
-            currentTheme = themes[nextIndex];
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
             setTheme(currentTheme);
             localStorage.setItem('theme', currentTheme);
         });
@@ -30,23 +32,46 @@ function initTheme() {
 
 function setTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    const themeToggleBtn = document.getElementById('themeToggle');
-    if (themeToggleBtn) {
+    // Update all theme toggle buttons on the page
+    const buttons = document.querySelectorAll('#themeToggle');
+    buttons.forEach(btn => {
         if (theme === 'light') {
-            themeToggleBtn.textContent = '☀️';
-            themeToggleBtn.title = 'Switch to Dark Mode';
-        } else if (theme === 'dark') {
-            themeToggleBtn.textContent = '🌙';
-            themeToggleBtn.title = 'Switch to Cyberpunk Mode';
-        } else if (theme === 'cyberpunk') {
-            themeToggleBtn.textContent = '⚡';
-            themeToggleBtn.title = 'Switch to Light Mode';
+            btn.textContent = '☀️';
+            btn.title = 'Switch to Dark Mode';
+        } else {
+            btn.textContent = '🌙';
+            btn.title = 'Switch to Light Mode';
         }
+    });
+}
+
+/* ==========================================
+   2. Mobile Navigation Toggle
+   ========================================== */
+function initMobileNav() {
+    const hamburger = document.querySelector('.nav-hamburger');
+    const navLinks = document.querySelector('.nav-links');
+
+    if (hamburger && navLinks) {
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            hamburger.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
+        });
+
+        // Close nav when clicking a link on mobile
+        navLinks.querySelectorAll('a, button[type="submit"]').forEach(el => {
+            el.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    navLinks.classList.remove('active');
+                    hamburger.textContent = '☰';
+                }
+            });
+        });
     }
 }
 
 /* ==========================================
-   2. Client-side Real-time Search & Filter
+   3. Client-side Real-time Search & Filter
    ========================================== */
 function initSearch() {
     const searchInputs = document.querySelectorAll('.search-input');
@@ -112,7 +137,7 @@ function initSearch() {
 }
 
 /* ==========================================
-   3. Dynamic Column Sorting
+   4. Dynamic Column Sorting
    ========================================== */
 function initSorting() {
     const table = document.querySelector('.table');
@@ -174,7 +199,7 @@ function sortTable(table, columnIndex, direction) {
 }
 
 /* ==========================================
-   4. Custom Non-blocking Deletion Modal
+   5. Custom Non-blocking Deletion Modal
    ========================================= */
 function initDeleteConfirmation() {
     const deleteLinks = document.querySelectorAll('a[href*="/delete"], .btn-delete-confirm');
@@ -231,7 +256,7 @@ function initDeleteConfirmation() {
 }
 
 /* ==========================================
-   5. Dynamic Spinner Loader (Feature 13)
+   6. Dynamic Spinner Loader
    ========================================== */
 function initLoader() {
     let loader = document.getElementById('globalLoader');
@@ -286,7 +311,7 @@ function hideLoader() {
 }
 
 /* ==========================================
-   6. Custom Frontend Validation Rules (Feature 14)
+   7. Custom Frontend Validation Rules
    ========================================== */
 function initValidation() {
     const forms = document.querySelectorAll('form');

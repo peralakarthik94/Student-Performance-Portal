@@ -3,76 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="System audit activity logs.">
     <title>System Audit Activity Logs - Student Performance Portal</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/main.js}" defer></script>
 </head>
 <body>
-
     <nav class="navbar">
         <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
-
+        <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
         <div class="nav-links">
             <a href="/admin/dashboard" class="nav-link">Dashboard</a>
             <a href="/viewStudents" class="nav-link">Students</a>
             <a href="/viewMarks" class="nav-link">Marks</a>
             <a href="/attendance" class="nav-link">Attendance</a>
-            
-            <!-- Theme Toggle -->
             <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
-
             <div class="nav-profile">
                 <span class="role-badge role-admin">Admin</span>
-                <span th:text="${currentAdminName != null ? currentAdminName : 'Administrator'}" style="font-weight:700; font-size:0.9rem;">Administrator</span>
+                <span th:text="${currentAdminName != null ? currentAdminName : 'Administrator'}" style="font-weight:600; font-size:0.85rem; color: #faf8f1;"></span>
             </div>
-
             <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                <button type="submit" class="btn btn-secondary btn-sm" style="border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
             </form>
         </div>
     </nav>
-
-    <div class="main-content">
-        <div style="margin-bottom: 2.5rem;">
-            <h1>📜 System Audit Activity Logs</h1>
-            <p style="color: var(--text-secondary); font-size: 0.95rem;">Real-time logging tracing registration, login, profile updates, grade entries, and credential changes.</p>
+    <main class="main-content">
+        <div style="margin-bottom: 2rem;">
+            <h1>System Audit Activity Logs</h1>
+            <p style="color: var(--text-secondary); font-size: 0.92rem;">Real-time logging tracing registration, login, profile updates, grade entries, and credential changes.</p>
         </div>
-
         <div class="table-actions">
-            <!-- Client side search box -->
             <div class="search-box">
-                <svg class="search-icon-svg" viewBox="0 0 20 20">
-                    <path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/>
-                </svg>
-                <input type="text" class="search-input" placeholder="Instant Search Audit Logs...">
+                <svg class="search-icon-svg" viewBox="0 0 20 20"><path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/></svg>
+                <input type="text" class="search-input" placeholder="Search audit logs...">
             </div>
             <a href="/admin/logs" class="btn btn-secondary btn-sm">Reset View</a>
         </div>
-
         <div class="table-responsive">
             <table class="table">
-                <thead>
-                    <tr>
-                        <th style="width: 200px;">Timestamp</th>
-                        <th style="width: 260px;">Trigger User</th>
-                        <th>Activity Summary Description</th>
-                    </tr>
-                </thead>
+                <thead><tr>
+                    <th style="width: 190px;">Timestamp</th>
+                    <th style="width: 240px;">Trigger User</th>
+                    <th>Activity Summary Description</th>
+                </tr></thead>
                 <tbody>
                     <tr th:each="log : ${logs}">
-                        <td th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm:ss')}" style="font-weight: 800; color: var(--text-secondary);"></td>
-                        <td th:text="${log.user}" style="font-weight: 700; color: var(--primary);"></td>
-                        <td th:text="${log.activity}" style="font-weight: 700; color: var(--text-primary);"></td>
+                        <td th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm:ss')}" style="font-weight: 700; color: var(--text-secondary);"></td>
+                        <td th:text="${log.user}" style="font-weight: 600; color: var(--primary);"></td>
+                        <td th:text="${log.activity}" style="font-weight: 600;"></td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(logs)}">
-                        <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 3rem;">
-                            No system activities logged in the database yet.
-                        </td>
+                        <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 3rem;">No system activities logged yet.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
-    </div>
-
+    </main>
 </body>
 </html>

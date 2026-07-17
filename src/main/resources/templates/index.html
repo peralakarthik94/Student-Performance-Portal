@@ -5,10 +5,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Student Performance Portal — track grades, attendance, and academic predictions.">
     <title>Student Performance Portal</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/main.js}" defer></script>
-    <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
@@ -17,6 +17,7 @@
 <!-- Header -->
 <nav class="navbar">
     <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+    <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
 
     <div class="nav-links">
         <a href="/" class="nav-link">Home</a>
@@ -33,18 +34,17 @@
         <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
 
         <div class="nav-profile" sec:authorize="isAuthenticated()">
-            <!-- Dynamic profile picture inside navbar (Feature 7 /advice) -->
-            <div style="width: 32px; height: 32px; overflow: hidden; border-radius: 50%; border: 1.5px solid var(--primary); display: inline-block; vertical-align: middle;">
-                <img th:src="${currentStudentPhoto != null && currentStudentPhoto != ''} ? ${currentStudentPhoto} : (${currentAdminPhoto != null && currentAdminPhoto != ''} ? ${currentAdminPhoto} : 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\' fill=\'%2364748b\'%3E%3Cpath d=\'M50 15a15 15 0 100 30 15 15 0 000-30zM20 75c0-15 15-20 30-20s30 5 30 20v5H20v-5z\'/%3E%3C/svg%3E')"
+            <div style="width: 30px; height: 30px; overflow: hidden; border-radius: 50%; border: 1.5px solid var(--accent); display: inline-block; vertical-align: middle;">
+                <img th:src="${currentStudentPhoto != null && currentStudentPhoto != ''} ? ${currentStudentPhoto} : (${currentAdminPhoto != null && currentAdminPhoto != ''} ? ${currentAdminPhoto} : 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\' fill=\'%237a8072\'%3E%3Cpath d=\'M50 15a15 15 0 100 30 15 15 0 000-30zM20 75c0-15 15-20 30-20s30 5 30 20v5H20v-5z\'/%3E%3C/svg%3E')"
                      style="width: 100%; height: 100%; object-fit: cover;">
             </div>
             <span sec:authorize="hasRole('ADMIN')" class="role-badge role-admin">Admin</span>
             <span sec:authorize="hasRole('STUDENT')" class="role-badge role-student">Student</span>
-            <span th:text="${currentStudentName != null ? currentStudentName : (currentAdminName != null ? currentAdminName : 'User')}" style="font-weight:700; font-size:0.9rem;">User</span>
+            <span th:text="${currentStudentName != null ? currentStudentName : (currentAdminName != null ? currentAdminName : 'User')}" style="font-weight:600; font-size:0.85rem; color: #faf8f1;"></span>
         </div>
 
         <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
-            <button type="submit" class="btn btn-secondary btn-sm" style="cursor:pointer;">Logout</button>
+            <button type="submit" class="btn btn-secondary btn-sm" style="cursor:pointer; border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
         </form>
 
         <a sec:authorize="!isAuthenticated()" href="/login" class="btn btn-primary btn-sm">Login</a>
@@ -54,16 +54,16 @@
 <!-- Main -->
 <main class="main-content">
 
-    <div style="text-align:center; margin-bottom:3rem; margin-top:1rem;">
-        <h1 style="color:var(--primary); margin-bottom:.5rem;">Academic Performance Portal</h1>
-        <p style="color:var(--text-secondary); max-width:600px; margin:0 auto; font-size:1.1rem; font-weight: 500;">
+    <div style="text-align:center; margin-bottom:2.5rem; margin-top:0.5rem;">
+        <h1 style="color:var(--primary); margin-bottom:.35rem;">Academic Performance Portal</h1>
+        <p style="color:var(--text-secondary); max-width:550px; margin:0 auto; font-size:1rem;">
             Welcome to the Student Performance Tracking and Evaluation System.
         </p>
     </div>
 
     <!-- Guest view -->
     <div sec:authorize="!isAuthenticated()">
-        <div class="dashboard-grid" style="max-width:800px; margin:0 auto;">
+        <div class="dashboard-grid" style="max-width:700px; margin:0 auto;">
             <div class="card" style="text-align:center;">
                 <div class="profile-avatar">🔑</div>
                 <h2 class="card-title" style="justify-content:center;">Portal Login</h2>
@@ -82,35 +82,34 @@
 
     <!-- ADMIN Dashboard view -->
     <div sec:authorize="hasRole('ADMIN')">
-        <div style="text-align: center; margin-top: 3rem;">
-            <a href="/admin/dashboard" class="btn btn-primary" style="padding: 0.85rem 2.5rem; font-size:1.1rem;">
-                Go to Administrative Analytics Dashboard ➔
+        <div style="text-align: center; margin-top: 2.5rem;">
+            <a href="/admin/dashboard" class="btn btn-primary" style="padding: 0.75rem 2rem; font-size:1rem;">
+                Go to Administrative Analytics Dashboard →
             </a>
         </div>
     </div>
 
     <!-- STUDENT Dashboard view -->
     <div sec:authorize="hasRole('STUDENT')">
-        <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem; border-bottom: 2px solid var(--border); padding-bottom: 1.5rem; flex-wrap: wrap;">
-            <div style="width: 70px; height: 70px; overflow: hidden; border-radius: 50%; border: 2px solid var(--primary);">
+        <div style="display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 1.25rem; flex-wrap: wrap;">
+            <div style="width: 60px; height: 60px; overflow: hidden; border-radius: 50%; border: 2px solid var(--primary);">
                 <img th:src="${student.profilePhoto != null && student.profilePhoto != ''} ? ${student.profilePhoto} : '/images/default-avatar.png'"
-                     src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%2364748b'%3E%3Cpath d='M50 15a15 15 0 100 30 15 15 0 000-30zM20 75c0-15 15-20 30-20s30 5 30 20v5H20v-5z'/%3E%3C/svg%3E'"
+                     src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%237a8072'%3E%3Cpath d='M50 15a15 15 0 100 30 15 15 0 000-30zM20 75c0-15 15-20 30-20s30 5 30 20v5H20v-5z'/%3E%3C/svg%3E"
                      style="width: 100%; height: 100%; object-fit: cover;">
             </div>
             <div>
-                <h2 style="margin-bottom: 0.25rem; font-weight:800;" th:text="'Hello, ' + ${student.name}">Student Hub</h2>
-                <p style="color: var(--text-secondary); font-size: 0.95rem;" th:text="'Last Login: ' + ${student.lastLogin != null ? student.lastLogin : 'First time today!'}">Last login info</p>
+                <h2 style="margin-bottom: 0.15rem;" th:text="'Hello, ' + ${student.name}">Student Hub</h2>
+                <p style="color: var(--text-secondary); font-size: 0.88rem;" th:text="'Last Login: ' + ${student.lastLogin != null ? student.lastLogin : 'First time today!'}">Last login info</p>
             </div>
             
-            <div style="margin-left: auto; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="margin-left: auto; display: flex; gap: 0.5rem; flex-wrap: wrap;">
                 <a href="/performance/download" class="btn btn-success btn-sm">📥 Download PDF Report</a>
             </div>
         </div>
 
         <!-- Student Dynamic Averages Metrics -->
         <div class="stats-row">
-            <!-- Avg Marks -->
-            <div class="stat-box" style="border-left: 4px solid var(--primary);">
+            <div class="stat-box" style="border-left: 3px solid var(--primary);">
                 <span class="stat-title">📚 Average Marks</span>
                 <span class="stat-value" th:text="${#numbers.formatDecimal(avgMarks, 1, 1)} + '%'">0.0%</span>
                 <div class="progress-bar-container">
@@ -118,8 +117,7 @@
                 </div>
             </div>
 
-            <!-- Attendance Rate -->
-            <div class="stat-box" style="border-left: 4px solid var(--success);" th:classappend="${avgAttendance < 75} ? 'pulse-danger-badge' : ''">
+            <div class="stat-box" style="border-left: 3px solid var(--success);" th:classappend="${avgAttendance < 75} ? 'pulse-danger-badge' : ''">
                 <span class="stat-title">📅 Attendance %</span>
                 <span class="stat-value" th:text="${#numbers.formatDecimal(avgAttendance, 1, 1)} + '%'">0.0%</span>
                 <div class="progress-bar-container">
@@ -127,8 +125,7 @@
                 </div>
             </div>
 
-            <!-- Assignment Avg -->
-            <div class="stat-box" style="border-left: 4px solid var(--warning);">
+            <div class="stat-box" style="border-left: 3px solid var(--warning);">
                 <span class="stat-title">📝 Assignment Avg</span>
                 <span class="stat-value" th:text="${#numbers.formatDecimal(avgAssignment, 1, 1)} + '%'">0.0%</span>
                 <div class="progress-bar-container">
@@ -136,8 +133,7 @@
                 </div>
             </div>
 
-            <!-- Quiz Avg -->
-            <div class="stat-box" style="border-left: 4px solid var(--danger);">
+            <div class="stat-box" style="border-left: 3px solid var(--danger);">
                 <span class="stat-title">📝 Quiz Average</span>
                 <span class="stat-value" th:text="${#numbers.formatDecimal(avgQuiz, 1, 1)} + '%'">0.0%</span>
                 <div class="progress-bar-container">
@@ -150,18 +146,18 @@
             <!-- Dynamic Prediction and AI Suggestions Card -->
             <div class="card" style="grid-column: span 2;">
                 <h3 class="card-title">🤖 Academic Risk Prediction & AI Suggestions</h3>
-                <div style="display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap;">
                     <div class="role-badge" th:text="${prediction}"
                          th:classappend="${prediction == 'Excellent'} ? 'role-student' : (${prediction == 'Good'} ? 'btn-success' : (${prediction == 'Average'} ? 'btn-secondary' : 'role-admin pulse-danger-badge'))"
-                         style="font-size: 1.2rem; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight:800; display: inline-block;">
+                         style="font-size: 1.1rem; padding: 0.4rem 1.2rem; border-radius: 20px; font-weight:700; display: inline-block;">
                         GOOD
                     </div>
-                    <a href="/myPrediction" class="btn btn-primary btn-sm">Circular Gauge Analysis Report ➔</a>
+                    <a href="/myPrediction" class="btn btn-primary btn-sm">Circular Gauge Analysis Report →</a>
                 </div>
-                <div style="background-color: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
-                    <h4 style="font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary);">Suggested Actions:</h4>
-                    <ul style="list-style-type: none; padding-left: 0; display: flex; flex-direction: column; gap: 0.5rem;">
-                        <li th:each="suggestion : ${suggestions}" th:text="'✔ ' + ${suggestion}" style="font-weight:600; color: var(--text-secondary); font-size: 0.95rem;"></li>
+                <div style="background-color: var(--bg-surface-alt); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                    <h4 style="font-weight: 600; margin-bottom: 0.6rem; color: var(--text-primary);">Suggested Actions:</h4>
+                    <ul style="list-style-type: none; padding-left: 0; display: flex; flex-direction: column; gap: 0.4rem;">
+                        <li th:each="suggestion : ${suggestions}" th:text="'✔ ' + ${suggestion}" style="font-weight:500; color: var(--text-secondary); font-size: 0.9rem;"></li>
                     </ul>
                 </div>
             </div>
@@ -170,7 +166,7 @@
             <div class="card">
                 <h3 class="card-title">🔗 Academic Tools</h3>
                 <p class="card-desc">Navigate to individual subject results and records.</p>
-                <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top: auto;">
+                <div style="display:flex; flex-direction:column; gap:0.4rem; margin-top: auto;">
                     <a href="/myProfile" class="btn btn-primary btn-sm" style="width: 100%;">👤 My Profile Page</a>
                     <a href="/performance" class="btn btn-success btn-sm" style="width: 100%;">📊 Full Report Card</a>
                     <a href="/myAttendance" class="btn btn-secondary btn-sm" style="width: 100%;">📅 My Attendance Logs</a>
@@ -180,27 +176,22 @@
             </div>
         </div>
 
-        <!-- Upcoming Calendar Events (Feature 4) -->
-        <h2 style="margin-top: 3rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; font-weight: 800;">
-            📅 Upcoming Academic Calendar Events
-        </h2>
-        <div class="dashboard-grid" style="margin-top: 1.5rem;">
-            <div th:each="event : ${events}" class="card" style="border-left: 4px solid var(--primary); padding: 1.5rem;">
-                <span th:text="${event.eventDate}" style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em;"></span>
-                <h4 th:text="${event.title}" style="font-weight: 800; margin: 0.25rem 0;">Event Title</h4>
-                <p th:text="${event.description}" style="color: var(--text-secondary); font-size: 0.9rem;">Description</p>
+        <!-- Upcoming Calendar Events -->
+        <h2 class="section-title" style="margin-top: 2.5rem;">📅 Upcoming Academic Calendar Events</h2>
+        <div class="dashboard-grid" style="margin-top: 1rem;">
+            <div th:each="event : ${events}" class="card" style="border-left: 3px solid var(--primary); padding: 1.25rem;">
+                <span th:text="${event.eventDate}" style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--accent); letter-spacing: 0.04em;"></span>
+                <h4 th:text="${event.title}" style="font-weight: 700; margin: 0.2rem 0; font-family: var(--font-heading);">Event Title</h4>
+                <p th:text="${event.description}" style="color: var(--text-secondary); font-size: 0.88rem;">Description</p>
             </div>
             <div th:if="${#lists.isEmpty(events)}" class="card" style="grid-column: span 3; text-align: center; color: var(--text-muted); padding: 2rem;">
                 No future events scheduled.
             </div>
         </div>
 
-        <!-- Dynamic Visualization Charts Section (Feature 3) -->
-        <h2 style="margin-top: 3rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; font-weight: 800;">
-            Interactive Academic Graphs
-        </h2>
+        <!-- Dynamic Visualization Charts Section -->
+        <h2 class="section-title" style="margin-top: 2.5rem;">Interactive Academic Graphs</h2>
         <div class="charts-grid">
-            <!-- Subject Marks Bar Chart -->
             <div class="chart-card">
                 <h3>Subject Wise Marks Percentage (%)</h3>
                 <div class="chart-canvas-container">
@@ -208,7 +199,6 @@
                 </div>
             </div>
 
-            <!-- Attendance Pie Chart -->
             <div class="chart-card">
                 <h3>Attendance Ratio</h3>
                 <div class="chart-canvas-container">
@@ -216,7 +206,6 @@
                 </div>
             </div>
 
-            <!-- Assignment vs Quiz line chart -->
             <div class="chart-card">
                 <h3>Performance Comparison Trend</h3>
                 <div class="chart-canvas-container">
@@ -225,37 +214,36 @@
             </div>
         </div>
 
-        <!-- Notification Panel (Feature 10 with Unread badge - Feature 2) -->
-        <div style="margin-top: 3rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; gap: 1rem;">
-            <h2 style="margin: 0; font-weight: 800; display: flex; align-items: center; gap: 0.75rem;">
+        <!-- Notification Panel -->
+        <div style="margin-top: 2.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; gap: 0.75rem;">
+            <h2 style="margin: 0; font-family: var(--font-heading); display: flex; align-items: center; gap: 0.6rem;">
                 🔔 Latest Announcements 
-                <span th:if="${unreadCount > 0}" th:text="${unreadCount}" class="role-badge role-admin pulse-danger-badge" style="font-size: 0.85rem; padding: 0.25rem 0.75rem; border-radius: 20px;">3</span>
+                <span th:if="${unreadCount > 0}" th:text="${unreadCount}" class="role-badge role-admin pulse-danger-badge" style="font-size: 0.8rem; padding: 0.2rem 0.6rem; border-radius: 20px;"></span>
             </h2>
         </div>
-        <div class="table-responsive" style="margin-top: 1.5rem;">
+        <div class="table-responsive" style="margin-top: 1rem;">
             <table class="table">
                 <thead>
                     <tr>
-                        <th style="width: 160px;">Date & Time</th>
+                        <th style="width: 150px;">Date & Time</th>
                         <th>Notification Title & Message</th>
-                        <th style="width: 150px; text-align: right;">Status</th>
+                        <th style="width: 140px; text-align: right;">Status</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr th:each="n : ${notifications}" th:with="isReadVal=${notificationService.isRead(student, n)}">
-                        <td th:text="${#temporals.format(n.createdAt, 'yyyy-MM-dd HH:mm')}" style="font-weight: 700; color: var(--text-secondary);"></td>
+                        <td th:text="${#temporals.format(n.createdAt, 'yyyy-MM-dd HH:mm')}" style="font-weight: 600; color: var(--text-secondary);"></td>
                         <td>
-                            <strong th:text="${n.title != null ? n.title : 'Alert'}" style="display: block; color: var(--text-primary); font-size: 1rem; margin-bottom: 0.25rem;">Title</strong>
-                            <span th:text="${n.message}" style="color: var(--text-secondary);">Message</span>
+                            <strong th:text="${n.title != null ? n.title : 'Alert'}" style="display: block; color: var(--text-primary); font-size: 0.95rem; margin-bottom: 0.15rem;">Title</strong>
+                            <span th:text="${n.message}" style="color: var(--text-secondary); font-size: 0.88rem;">Message</span>
                         </td>
-                        <td style="text-align: right; padding-right: 1.5rem;">
-                            <!-- Mark as Read / Read badge button (Feature 2) -->
+                        <td style="text-align: right; padding-right: 1.25rem;">
                             <span th:if="${isReadVal}" class="role-badge role-student" style="opacity: 0.6;">Read</span>
-                            <a th:if="${!isReadVal}" th:href="@{/notifications/read/{id}(id=${n.id})}" class="btn btn-primary btn-sm" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">Mark as Read</a>
+                            <a th:if="${!isReadVal}" th:href="@{/notifications/read/{id}(id=${n.id})}" class="btn btn-primary btn-sm" style="font-size: 0.72rem; padding: 0.15rem 0.5rem;">Mark as Read</a>
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(notifications)}">
-                        <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                        <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
                             No notifications logged.
                         </td>
                     </tr>
@@ -269,7 +257,6 @@
 <!-- Client Side Chart.js Initialization -->
 <script sec:authorize="hasRole('STUDENT')" th:inline="javascript">
     document.addEventListener('DOMContentLoaded', () => {
-        // Fetch variables
         const subjectLabels = /*[[${subjectLabels}]]*/ [];
         const subjectMarks = /*[[${subjectMarks}]]*/ [];
         const avgAttendance = /*[[${avgAttendance}]]*/ 0.0;
@@ -278,25 +265,18 @@
 
         const chartColors = {
             light: {
-                colors: ['#4f46e5', '#10b981', '#fbbf24', '#ef4444'],
-                background: ['rgba(79, 70, 229, 0.25)', 'rgba(16, 185, 129, 0.25)'],
-                text: '#475569',
-                grid: '#e2e8f0',
+                colors: ['#2D6A4F', '#40916C', '#E9C46A', '#C1121F'],
+                background: ['rgba(45, 106, 79, 0.2)', 'rgba(64, 145, 108, 0.2)'],
+                text: '#4a5043',
+                grid: '#e0ddd4',
                 border: '#ffffff'
             },
             dark: {
-                colors: ['#818cf8', '#34d399', '#fbbf24', '#f87171'],
-                background: ['rgba(129, 140, 248, 0.25)', 'rgba(52, 211, 153, 0.25)'],
-                text: '#cbd5e1',
-                grid: '#334155',
-                border: '#1e293b'
-            },
-            cyberpunk: {
-                colors: ['#39ff14', '#00f0ff', '#ffb700', '#ff007f'],
-                background: ['rgba(57, 255, 20, 0.15)', 'rgba(0, 240, 255, 0.15)'],
-                text: '#00f0ff',
-                grid: '#bc13fe',
-                border: '#0b0b1a'
+                colors: ['#52b788', '#74c69d', '#e9c46a', '#e76f6f'],
+                background: ['rgba(82, 183, 136, 0.2)', 'rgba(116, 198, 157, 0.2)'],
+                text: '#b8b5ad',
+                grid: '#2a2a4a',
+                border: '#16213e'
             }
         };
 
@@ -307,7 +287,6 @@
 
         const theme = getThemeColors();
 
-        // 1. Bar Chart: Subject Marks
         const barCtx = document.getElementById('marksBarChart').getContext('2d');
         let barChart = new Chart(barCtx, {
             type: 'bar',
@@ -319,7 +298,7 @@
                     backgroundColor: theme.background[0],
                     borderColor: theme.colors[0],
                     borderWidth: 2,
-                    borderRadius: 6
+                    borderRadius: 4
                 }]
             },
             options: {
@@ -333,7 +312,6 @@
             }
         });
 
-        // 2. Pie Chart: Attendance Percentage
         const pieCtx = document.getElementById('attendancePieChart').getContext('2d');
         let pieChart = new Chart(pieCtx, {
             type: 'pie',
@@ -358,7 +336,6 @@
             }
         });
 
-        // 3. Line Chart: Assignment vs Quiz Performance Comparison
         const lineCtx = document.getElementById('compLineChart').getContext('2d');
         let lineChart = new Chart(lineCtx, {
             type: 'line',
@@ -399,14 +376,12 @@
             }
         });
 
-        // Handle Theme Changes
         const themeBtn = document.getElementById('themeToggle');
         if (themeBtn) {
             themeBtn.addEventListener('click', () => {
                 setTimeout(() => {
                     const newTheme = getThemeColors();
                     
-                    // Update Bar Chart
                     barChart.data.datasets[0].backgroundColor = newTheme.background[0];
                     barChart.data.datasets[0].borderColor = newTheme.colors[0];
                     barChart.options.scales.y.ticks.color = newTheme.text;
@@ -414,13 +389,11 @@
                     barChart.options.scales.x.ticks.color = newTheme.text;
                     barChart.update();
 
-                    // Update Pie Chart
                     pieChart.data.datasets[0].backgroundColor = [newTheme.colors[1], newTheme.colors[3]];
                     pieChart.data.datasets[0].borderColor = newTheme.border;
                     pieChart.options.plugins.legend.labels.color = newTheme.text;
                     pieChart.update();
 
-                    // Update Line Chart
                     lineChart.data.datasets[0].borderColor = newTheme.colors[2];
                     lineChart.data.datasets[1].borderColor = newTheme.colors[3];
                     lineChart.options.scales.y.ticks.color = newTheme.text;

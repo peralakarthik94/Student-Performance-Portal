@@ -1,38 +1,78 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-<meta charset="UTF-8">
-<title>All Students</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Legacy view of all enrolled students.">
+    <title>Legacy Student Directory - Student Performance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/main.js}" defer></script>
 </head>
-
 <body>
 
-<h1>Student List</h1>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+        <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/viewStudents" class="nav-link">Students</a>
+            <a href="/viewMarks" class="nav-link">Marks</a>
+            <a href="/attendance" class="nav-link">Attendance</a>
+            <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
+            <div class="nav-profile">
+                <span class="role-badge role-admin">Admin</span>
+                <span style="font-weight:600; font-size:0.85rem; color: #faf8f1;">Administrator</span>
+            </div>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm" style="border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
+            </form>
+        </div>
+    </nav>
 
-<table border="1">
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-header-text">
+                <h1>Legacy Student List</h1>
+                <p>Basic public view of registered accounts (Deprecating soon).</p>
+            </div>
+            <a href="/viewStudents" class="btn btn-primary">Go to Main Directory →</a>
+        </div>
 
-<tr>
-    <th>ID</th>
-    <th>Name</th>
-    <th>Email</th>
-    <th>Department</th>
-    <th>Year</th>
-</tr>
+        <div class="table-actions">
+            <div class="search-box">
+                <svg class="search-icon-svg" viewBox="0 0 20 20"><path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/></svg>
+                <input type="text" class="search-input" placeholder="Search...">
+            </div>
+        </div>
 
-<tr th:each="student : ${students}">
-    <td th:text="${student.id}"></td>
-    <td th:text="${student.name}"></td>
-    <td th:text="${student.email}"></td>
-    <td th:text="${student.department}"></td>
-    <td th:text="${student.year}"></td>
-</tr>
-
-</table>
-
-<br>
-
-<a href="/">Back to Home</a>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Student Name</th>
+                        <th>Email Address</th>
+                        <th>Department</th>
+                        <th style="text-align: center; width: 100px;">Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="student : ${students}">
+                        <td th:text="${student.id}" style="font-weight: 700; color: var(--text-muted);"></td>
+                        <td th:text="${student.name}" style="font-weight: 700;"></td>
+                        <td th:text="${student.email}" style="color: var(--text-secondary);"></td>
+                        <td th:text="${student.department}" style="font-weight: 600;"></td>
+                        <td th:text="${student.year}" style="text-align: center; font-weight: 700;"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(students)}">
+                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                            No students enrolled.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
 
 </body>
 </html>

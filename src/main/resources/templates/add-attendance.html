@@ -1,115 +1,63 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-
-<meta charset="UTF-8">
-
-<title>Add Attendance</title>
-
-<link rel="stylesheet" th:href="@{/css/style.css}">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Add or edit attendance records.">
+    <title>Manage Attendance - Student Performance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/main.js}" defer></script>
 </head>
-
-<body class="bg-primary">
-
-<div class="auth-wrapper">
-
-<div class="auth-card">
-
-<h2>
-
-📅 Add Attendance
-
-</h2>
-
-<form
-th:action="@{/saveAttendance}"
-method="post">
-
-<div class="form-group">
-
-<label>
-
-Student
-
-</label>
-
-<select
-name="studentId"
-class="form-control">
-
-<option
-th:each="s:${students}"
-th:value="${s.id}"
-th:text="${s.name}">
-
-</option>
-
-</select>
-
-</div>
-
-<div class="form-group">
-
-<label>
-
-Total Classes
-
-</label>
-
-<input
-type="number"
-name="totalClasses"
-class="form-control"
-required>
-
-</div>
-
-<div class="form-group">
-
-<label>
-
-Attended Classes
-
-</label>
-
-<input
-type="number"
-name="attendedClasses"
-class="form-control"
-required>
-
-</div>
-
-<br>
-
-<button
-type="submit"
-class="btn btn-primary"
-style="width:100%;">
-
-Save Attendance
-
-</button>
-
-<br><br>
-
-<a
-href="/attendance"
-class="btn btn-secondary"
-style="width:100%; display:block; text-align:center;">
-
-Back
-
-</a>
-
-</form>
-
-</div>
-
-</div>
-
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+        <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
+        <div class="nav-links">
+            <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+            <a href="/viewStudents" class="nav-link">Students</a>
+            <a href="/viewMarks" class="nav-link">Marks</a>
+            <a href="/attendance" class="nav-link">Attendance</a>
+            <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
+            <div class="nav-profile">
+                <span class="role-badge role-admin">Admin</span>
+                <span th:text="${currentAdminName != null ? currentAdminName : 'Administrator'}" style="font-weight:600; font-size:0.85rem; color: #faf8f1;"></span>
+            </div>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm" style="border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
+            </form>
+        </div>
+    </nav>
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-header-text">
+                <h1>Record Attendance</h1>
+                <p>Log the number of classes attended by a student.</p>
+            </div>
+            <a href="/attendance" class="btn btn-secondary">← Back to Records</a>
+        </div>
+        <form th:action="@{/saveAttendance}" th:object="${attendance}" method="post" class="form-container">
+            <div class="form-group">
+                <label for="student">Select Student</label>
+                <select id="student" th:field="*{student}" class="form-control" required>
+                    <option value="" disabled selected>-- Select a Student --</option>
+                    <option th:each="s : ${students}" th:value="${s.id}" th:text="${s.name} + ' (' + ${s.email} + ')'"></option>
+                </select>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="totalClasses">Total Classes Held</label>
+                    <input type="number" id="totalClasses" th:field="*{totalClasses}" class="form-control" placeholder="e.g. 40" required min="1">
+                </div>
+                <div class="form-group">
+                    <label for="attendedClasses">Classes Attended</label>
+                    <input type="number" id="attendedClasses" th:field="*{attendedClasses}" class="form-control" placeholder="e.g. 32" required min="0">
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <a href="/attendance" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="flex: 2;">Save Attendance</button>
+            </div>
+        </form>
+    </main>
 </body>
-
 </html>

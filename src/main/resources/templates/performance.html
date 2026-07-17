@@ -1,249 +1,126 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Academic Report - Student Performance Portal</title>
+    <meta name="description" content="View comprehensive academic report card.">
+    <title>Report Card - Student Performance Portal</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/main.js}" defer></script>
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-
 <body>
-
-    <!-- Header Navigation -->
     <nav class="navbar">
         <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
-        
+        <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
         <div class="nav-links">
             <a href="/" class="nav-link">Home</a>
-            <a sec:authorize="hasRole('ADMIN')" href="/viewStudents" class="nav-link">Students</a>
-            <a sec:authorize="hasRole('ADMIN')" href="/viewMarks" class="nav-link">Marks</a>
-            
-            <!-- Theme Toggle -->
+            <a href="/performance" class="nav-link">Report Card</a>
+            <a href="/myProfile" class="nav-link">My Profile</a>
             <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
-
             <div class="nav-profile" sec:authorize="isAuthenticated()">
-                <span sec:authorize="hasRole('ADMIN')" class="role-badge role-admin">Admin</span>
-                <span sec:authorize="hasRole('STUDENT')" class="role-badge role-student">Student</span>
-                <span sec:authentication="name" style="font-weight:700; font-size:0.9rem;">User</span>
+                <span class="role-badge role-student">Student</span>
+                <span sec:authentication="name" style="font-weight:600; font-size:0.85rem; color: #faf8f1;">User</span>
             </div>
-            
-            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm" style="border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
             </form>
         </div>
     </nav>
-
-    <!-- Main Content -->
     <main class="main-content">
-        <h1 style="margin-bottom: 2rem;">Academic Report Card</h1>
-        
+        <div class="page-header">
+            <div class="page-header-text">
+                <h1>Academic Report Card</h1>
+                <p>Comprehensive transcript of your semester evaluations.</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="/performance/download" class="btn btn-success">📥 Download PDF</a>
+                <a href="/" class="btn btn-secondary">← Back to Dashboard</a>
+            </div>
+        </div>
+
         <div class="performance-grid">
-            
-            <!-- Left Column: Profile Card -->
             <div class="profile-card">
-                <div class="profile-avatar" th:text="${#strings.substring(student.name, 0, 1)}">S</div>
-                <h3 class="profile-name" th:text="${student.name}">Student Name</h3>
-                <p class="profile-meta" th:text="${student.email}">student@email.com</p>
-                
-                <!-- Grade Badge -->
-                <div class="grade-badge-lg" 
-                     th:classappend="${grade == 'A+' || grade == 'A'} ? 'grade-a' : (${grade == 'B'} ? 'grade-b' : (${grade == 'C'} ? 'grade-c' : (${grade == 'D'} ? 'grade-d' : 'grade-f')))" 
-                     th:text="${grade}">-</div>
-                
-                <p style="font-weight: 800; color: var(--text-secondary); margin-bottom: 1.5rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em;">
-                    Overall Grade
-                </p>
-                
-                <div class="profile-detail">
-                    <span>Department</span>
-                    <span th:text="${student.department}">Computer Science</span>
+                <div class="profile-avatar">
+                    <img th:src="${student.profilePhoto != null && student.profilePhoto != ''} ? ${student.profilePhoto} : 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\' fill=\'%237a8072\'%3E%3Cpath d=\'M50 15a15 15 0 100 30 15 15 0 000-30zM20 75c0-15 15-20 30-20s30 5 30 20v5H20v-5z\'/%3E%3C/svg%3E'"
+                         alt="Profile" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
                 </div>
-                <div class="profile-detail">
-                    <span>Academic Year</span>
-                    <span th:text="'Year ' + ${student.year}">Year 3</span>
-                </div>
-                <div class="profile-detail">
-                    <span>Profile ID</span>
-                    <span th:text="${student.id}">ID</span>
+                <div class="profile-name" th:text="${student.name}">Student Name</div>
+                <div class="profile-meta" th:text="${student.email}">student@email.com</div>
+                <div style="text-align: left; margin-top: 1.5rem;">
+                    <div class="profile-detail"><span>Registration No:</span><span th:text="${student.id}">ID</span></div>
+                    <div class="profile-detail"><span>Department:</span><span th:text="${student.department}">Dept</span></div>
+                    <div class="profile-detail"><span>Academic Year:</span><span th:text="${student.year}">1</span></div>
+                    <div class="profile-detail"><span>Registered On:</span><span th:text="${student.registrationDate}">Date</span></div>
                 </div>
                 
-                <div style="margin-top: 2rem;" sec:authorize="hasRole('ADMIN')">
-                    <a href="/viewStudents" class="btn btn-secondary" style="width: 100%;">Back to List</a>
-                </div>
-                <div style="margin-top: 2rem;" sec:authorize="hasRole('STUDENT')">
-                    <a href="/" class="btn btn-secondary" style="width: 100%;">Back to Dashboard</a>
+                <div style="margin-top: 2rem;">
+                    <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted);">Overall Grade Estimate</span><br>
+                    <!-- Display overall grade logic -->
+                    <div th:with="overallGrade=${avgMarks >= 90 ? 'A' : (avgMarks >= 75 ? 'B' : (avgMarks >= 50 ? 'C' : (avgMarks >= 35 ? 'D' : 'F')))}" 
+                         class="grade-badge-lg" 
+                         th:classappend="'grade-' + ${#strings.toLowerCase(overallGrade)}"
+                         th:text="${overallGrade}">
+                        A
+                    </div>
                 </div>
             </div>
-            
-            <!-- Right Column: Stats & Grades Table -->
+
             <div>
-                <!-- Statistics Summary Cards -->
                 <div class="summary-grid">
-                    <div class="summary-card">
-                        <div class="summary-label">Cumulative Score</div>
-                        <div class="summary-value" th:text="${total}">0</div>
+                    <div class="summary-card" style="border-top: 3px solid var(--primary);">
+                        <div class="summary-label">Average Marks</div>
+                        <div class="summary-value" th:text="${#numbers.formatDecimal(avgMarks, 1, 1)} + '%'">0.0%</div>
                     </div>
-                    <div class="summary-card">
-                        <div class="summary-label">Average Score</div>
-                        <div class="summary-value" th:text="${#numbers.formatDecimal(average, 1, 2)}">0.00</div>
+                    <div class="summary-card" style="border-top: 3px solid var(--success);">
+                        <div class="summary-label">Attendance Rate</div>
+                        <div class="summary-value" th:text="${#numbers.formatDecimal(avgAttendance, 1, 1)} + '%'">0.0%</div>
                     </div>
-                    <div class="summary-card">
-                        <div class="summary-label">Percentage</div>
-                        <div class="summary-value" th:text="${#numbers.formatDecimal(percentage, 1, 2)} + '%'">0.0%</div>
+                    <div class="summary-card" style="border-top: 3px solid var(--accent);">
+                        <div class="summary-label">Prediction Status</div>
+                        <div class="summary-value" th:text="${prediction}" style="font-size: 1.35rem;">Status</div>
                     </div>
                 </div>
 
-                <!-- Dynamic Subject Chart -->
-                <div class="chart-card" style="margin-bottom: 2rem;" th:if="${not #lists.isEmpty(marksList)}">
-                    <h3 style="align-self: flex-start; font-weight: 700; margin-bottom: 1rem;">Subject Performance Metrics</h3>
-                    <div class="chart-canvas-container" style="height: 250px;">
-                        <canvas id="studentPerformanceChart"></canvas>
-                    </div>
-                </div>
-                
-                <!-- Detailed Course Grades Table -->
-                <h2>Subject Grades</h2>
+                <h2 class="section-title" style="margin-top: 2rem;">Detailed Subject Results</h2>
                 <div class="table-responsive">
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Subject</th>
-                                <th style="text-align: center;">Semester</th>
+                                <th>Subject/Course</th>
+                                <th>Semester</th>
                                 <th>Exam Type</th>
-                                <th style="width: 280px; text-align: center;">Marks Obtained</th>
+                                <th style="text-align: center; width: 100px;">Score</th>
+                                <th style="text-align: center; width: 100px;">Max</th>
+                                <th style="text-align: center; width: 150px;">Percentage</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="m : ${marksList}">
-                                <td th:text="${m.subject}" style="font-weight: 700;">Subject</td>
-                                <td th:text="${m.semester}" style="text-align: center; font-weight: 700;">Semester</td>
-                                <td>
-                                    <span class="role-badge" 
-                                          th:classappend="${m.examType == 'Semester'} ? 'role-student' : 'role-admin'"
-                                          th:text="${m.examType}">Exam Type</span>
-                                </td>
-                                <td>
-                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                                        <div class="progress-bar-container" style="flex: 1; margin-top: 0;">
-                                            <div class="progress-bar-fill" th:style="'width: ' + (${m.marks} * 100.0 / ${m.maxMarks}) + '%'"></div>
-                                        </div>
-                                        <span class="score-text" th:text="${m.marks} + '/' + ${m.maxMarks}">85/100</span>
-                                    </div>
+                                <td th:text="${m.subject}" style="font-weight: 700;"></td>
+                                <td th:text="${m.semester}"></td>
+                                <td><span class="role-badge" th:classappend="${m.examType == 'Semester'} ? 'role-student' : 'role-admin'" th:text="${m.examType}"></span></td>
+                                <td th:text="${m.marks}" style="text-align: center; font-weight: 700;"></td>
+                                <td th:text="${m.maxMarks}" style="text-align: center;"></td>
+                                <td style="text-align: center;">
+                                    <span th:text="${#numbers.formatDecimal(m.marks * 100.0 / m.maxMarks, 1, 1)} + '%'" style="font-weight: 700; color: var(--primary);"></span>
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(marksList)}">
-                                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">
-                                    No grade entries recorded yet for this student.
-                                </td>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No subjects graded yet.</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+
+                <h2 class="section-title" style="margin-top: 2rem;">AI Recommendations</h2>
+                <div style="background-color: var(--bg-surface-alt); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border);">
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.6rem;">
+                        <li th:each="s : ${suggestions}" th:text="'📌 ' + ${s}" style="color: var(--text-secondary); font-weight: 500;"></li>
+                        <li th:if="${#lists.isEmpty(suggestions)}" style="color: var(--text-muted);">No active recommendations currently. Maintain your momentum!</li>
+                    </ul>
+                </div>
             </div>
-            
         </div>
     </main>
-
-    <!-- Inline Chart.js script -->
-    <script th:if="${not #lists.isEmpty(marksList)}" th:inline="javascript">
-        document.addEventListener('DOMContentLoaded', () => {
-            // Retrieve subject names and marks values dynamically
-            /*[[${marksList}]]*/
-            const marksData = /*[[${marksList}]]*/ [];
-            
-            const subjects = marksData.map(m => m.subject);
-            const percentages = marksData.map(m => (m.marks * 100.0) / m.maxMarks);
-
-            const chartColors = {
-                light: {
-                    color: '#4f46e5',
-                    background: 'rgba(79, 70, 229, 0.25)',
-                    text: '#475569',
-                    grid: '#e2e8f0'
-                },
-                dark: {
-                    color: '#818cf8',
-                    background: 'rgba(129, 140, 248, 0.25)',
-                    text: '#cbd5e1',
-                    grid: '#334155'
-                },
-                cyberpunk: {
-                    color: '#39ff14',
-                    background: 'rgba(57, 255, 20, 0.15)',
-                    text: '#00f0ff',
-                    grid: '#bc13fe'
-                }
-            };
-
-            function getThemeColors() {
-                const theme = document.documentElement.getAttribute('data-theme') || 'light';
-                return chartColors[theme] || chartColors.light;
-            }
-
-            const themeConfig = getThemeColors();
-            const ctx = document.getElementById('studentPerformanceChart').getContext('2d');
-
-            let perfChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: subjects,
-                    datasets: [{
-                        label: 'Score Percentage (%)',
-                        data: percentages,
-                        backgroundColor: themeConfig.background,
-                        borderColor: themeConfig.color,
-                        borderWidth: 2,
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            ticks: {
-                                color: themeConfig.text
-                            },
-                            grid: {
-                                color: themeConfig.grid
-                            }
-                        },
-                        x: {
-                            ticks: {
-                                color: themeConfig.text
-                            },
-                            grid: { display: false }
-                        }
-                    },
-                    plugins: {
-                        legend: { display: false }
-                    }
-                }
-            });
-
-            // Handle theme button dynamic color shifts
-            const themeBtn = document.getElementById('themeToggle');
-            if (themeBtn) {
-                themeBtn.addEventListener('click', () => {
-                    setTimeout(() => {
-                        const newColors = getThemeColors();
-                        
-                        perfChart.data.datasets[0].borderColor = newColors.color;
-                        perfChart.data.datasets[0].backgroundColor = newColors.background;
-                        perfChart.options.scales.y.ticks.color = newColors.text;
-                        perfChart.options.scales.y.grid.color = newColors.grid;
-                        perfChart.options.scales.x.ticks.color = newColors.text;
-                        perfChart.update();
-                    }, 50);
-                });
-            }
-        });
-    </script>
 </body>
 </html>

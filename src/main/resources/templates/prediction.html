@@ -3,57 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View performance prediction records.">
     <title>Prediction Records - Student Performance Portal</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/main.js}" defer></script>
 </head>
-
 <body>
 
     <nav class="navbar">
         <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
-
+        <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
         <div class="nav-links">
             <a href="/admin/dashboard" class="nav-link">Dashboard</a>
             <a href="/viewStudents" class="nav-link">Students</a>
             <a href="/viewMarks" class="nav-link">Marks</a>
             <a href="/attendance" class="nav-link">Attendance</a>
-
-            <!-- Theme Toggle -->
             <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
-
             <div class="nav-profile">
                 <span class="role-badge role-admin">Admin</span>
-                <span style="font-weight:700; font-size:0.9rem;">Administrator</span>
+                <span style="font-weight:600; font-size:0.85rem; color: #faf8f1;">Administrator</span>
             </div>
-
             <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                <button type="submit" class="btn btn-secondary btn-sm" style="border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
             </form>
         </div>
     </nav>
 
-    <div class="main-content">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <h1 style="margin-bottom: 0.25rem;">🤖 Performance Predictions</h1>
-                <p style="color: var(--text-secondary); font-size: 0.95rem;">Model analytics estimating student success ratings based on composite factors.</p>
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-header-text">
+                <h1>Performance Predictions</h1>
+                <p>Model analytics estimating student success ratings based on composite factors.</p>
             </div>
             <a href="/addPrediction" class="btn btn-primary">➕ Add Prediction</a>
         </div>
 
-        <!-- Filter & Search Section -->
         <div class="table-actions">
-            <!-- Client side search wrapper -->
             <div class="search-box">
-                <svg class="search-icon-svg" viewBox="0 0 20 20">
-                    <path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/>
-                </svg>
-                <input type="text" 
-                       class="search-input" 
-                       placeholder="Instant search by student...">
+                <svg class="search-icon-svg" viewBox="0 0 20 20"><path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/></svg>
+                <input type="text" class="search-input" placeholder="Search by student...">
             </div>
-            
             <a href="/prediction" class="btn btn-secondary btn-sm">Reset View</a>
         </div>
 
@@ -62,13 +51,13 @@
                 <thead>
                     <tr>
                         <th>Student</th>
-                        <th style="text-align: center; width: 100px;">Exam Marks</th>
-                        <th style="text-align: center; width: 120px;">Attendance</th>
-                        <th style="text-align: center; width: 120px;">Assignments</th>
-                        <th style="text-align: center; width: 100px;">Quiz Marks</th>
-                        <th style="text-align: center; width: 160px;">Composite Score</th>
-                        <th style="width: 140px;">Risk Rating</th>
-                        <th class="no-sort" style="text-align: right; padding-right: 2.5rem; width: 120px;">Action</th>
+                        <th style="text-align: center; width: 90px;">Exam Marks</th>
+                        <th style="text-align: center; width: 100px;">Attendance</th>
+                        <th style="text-align: center; width: 110px;">Assignments</th>
+                        <th style="text-align: center; width: 90px;">Quiz</th>
+                        <th style="text-align: center; width: 150px;">Composite Score</th>
+                        <th style="width: 130px;">Risk Rating</th>
+                        <th class="no-sort" style="text-align: right; padding-right: 2.5rem; width: 110px;">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -83,14 +72,14 @@
                         <td th:text="${p.quizMarks}" style="text-align: center; font-weight: 700;"></td>
                         <td style="text-align: center;">
                             <span th:text="${#numbers.formatDecimal(p.overall,1,1)} + '%'" style="font-weight: 700;"></span>
-                            <div class="progress-bar-container" style="max-width: 140px; margin: 0.25rem auto 0;">
+                            <div class="progress-bar-container" style="max-width: 120px; margin: 0.25rem auto 0;">
                                 <div class="progress-bar-fill" th:style="'width: ' + ${p.overall} + '%'"></div>
                             </div>
                         </td>
                         <td>
                             <span th:if="${p.prediction == 'Excellent'}" class="role-badge role-student">Excellent</span>
-                            <span th:if="${p.prediction == 'Good'}" class="btn btn-success btn-sm" style="font-size:0.75rem; padding: 0.2rem 0.6rem; pointer-events: none; border-radius: 9999px;">Good</span>
-                            <span th:if="${p.prediction == 'Average'}" class="btn btn-secondary btn-sm" style="font-size:0.75rem; padding: 0.2rem 0.6rem; pointer-events: none; border-radius: 9999px;">Average</span>
+                            <span th:if="${p.prediction == 'Good'}" class="role-badge" style="background-color: var(--success-light); color: var(--success); border: 1px solid rgba(64,145,108,0.15);">Good</span>
+                            <span th:if="${p.prediction == 'Average'}" class="role-badge" style="background-color: var(--warning-light); color: var(--text-secondary); border: 1px solid rgba(233,196,106,0.3);">Average</span>
                             <span th:if="${p.prediction == 'At Risk'}" class="role-badge role-admin pulse-danger-badge" style="display: inline-block;">At Risk</span>
                         </td>
                         <td>
@@ -100,14 +89,12 @@
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(prediction)}">
-                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 3rem;">
-                            No performance predictions computed yet. Add one above!
-                        </td>
+                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 3rem;">No performance predictions computed yet. Add one above!</td>
                     </tr>
                 </tbody>
             </table>
         </div>
-    </div>
+    </main>
 
 </body>
 </html>

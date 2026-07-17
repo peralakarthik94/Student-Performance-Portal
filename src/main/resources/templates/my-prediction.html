@@ -3,229 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Prediction - Student Performance Portal</title>
+    <meta name="description" content="View AI performance prediction gauge.">
+    <title>AI Prediction Tool - Student Performance Portal</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/main.js}" defer></script>
-    <style>
-        .gauge-flex-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 3rem;
-            margin: 2rem 0;
-            flex-wrap: wrap;
-        }
-        .gauge-wrapper {
-            position: relative;
-            width: 200px;
-            height: 200px;
-        }
-        .gauge-svg {
-            transform: rotate(-90deg);
-            width: 100%;
-            height: 100%;
-        }
-        .gauge-circle-bg {
-            fill: none;
-            stroke: var(--border);
-            stroke-width: 12;
-        }
-        .gauge-circle-progress {
-            fill: none;
-            stroke-width: 12;
-            stroke-linecap: round;
-            transition: stroke-dashoffset 1s ease-out;
-        }
-        .gauge-text-overlay {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-        }
-        .gauge-val-num {
-            font-size: 2.2rem;
-            font-weight: 800;
-            color: var(--text-primary);
-            line-height: 1;
-            display: block;
-        }
-        .gauge-val-lbl {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            font-weight: 700;
-        }
-        .indicators-row {
-            font-size: 1.5rem;
-            margin: 0.5rem 0;
-            letter-spacing: 0.15em;
-        }
-    </style>
 </head>
 <body>
-
-    <!-- Header Navigation -->
     <nav class="navbar">
         <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+        <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
         <div class="nav-links">
             <a href="/" class="nav-link">Home</a>
             <a href="/performance" class="nav-link">Report Card</a>
             <a href="/myProfile" class="nav-link">My Profile</a>
-            
-            <!-- Theme Toggle -->
             <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
-
             <div class="nav-profile" sec:authorize="isAuthenticated()">
                 <span class="role-badge role-student">Student</span>
-                <span sec:authentication="name" style="font-weight:700; font-size:0.9rem;">User</span>
+                <span sec:authentication="name" style="font-weight:600; font-size:0.85rem; color: #faf8f1;">User</span>
             </div>
-            
             <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                <button type="submit" class="btn btn-secondary btn-sm" style="border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
             </form>
         </div>
     </nav>
-
     <main class="main-content">
-        <div style="max-width: 800px; margin: 0 auto;">
-            <h1>🤖 AI Performance Prediction Analyzer</h1>
-            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Real-time academic evaluation models assessing your standing, risk categories, and improvement strategies.</p>
-
-            <div th:if="${#lists.isEmpty(prediction)}" class="card" style="text-align: center; padding: 4rem;">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">🔎</div>
-                <h3 style="font-weight: 800; margin-bottom: 0.5rem;">No Predictions Logged</h3>
-                <p style="color: var(--text-secondary);">Your academic risk evaluation report has not been compiled by the admin yet.</p>
-                <a href="/" class="btn btn-primary" style="margin-top: 1.5rem;">➔ Back to Dashboard</a>
+        <div class="page-header">
+            <div class="page-header-text">
+                <h1>Risk Prediction Analysis</h1>
+                <p>AI calculated academic trajectory score based on multi-variable inputs (Marks, Attendance, Quiz, Assignment).</p>
             </div>
-
-            <!-- Dashboard view if predictions are present -->
-            <div th:if="${!#lists.isEmpty(prediction)}" th:with="latest=${prediction[prediction.size() - 1]}" class="card" style="padding: 2.5rem;">
-                
-                <h3 class="card-title" style="border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; font-weight:800;">
-                    Latest Prediction Profile
-                </h3>
-
+            <a href="/" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+        
+        <div class="card" style="max-width: 800px; margin: 0 auto; text-align: center; border-top: 4px solid var(--accent);">
+            <h2 class="card-title" style="justify-content: center; margin-bottom: 2rem;">Composite Output Analyzer</h2>
+            
+            <div th:if="${p != null}">
                 <div class="gauge-flex-container">
-                    <!-- Gauge widget (Feature 1 Circular gauge) -->
                     <div class="gauge-wrapper">
-                        <!-- Circumference is 2 * pi * r = 2 * 3.14159 * 75 = 471.2 -->
-                        <svg class="gauge-svg" viewBox="0 0 170 170">
-                            <circle class="gauge-circle-bg" cx="85" cy="85" r="75"></circle>
-                            <circle class="gauge-circle-progress" cx="85" cy="85" r="75"
-                                    stroke-dasharray="471.2"
-                                    th:stroke-dashoffset="${471.2 - (471.2 * latest.overall) / 100}"
-                                    th:stroke="${latest.prediction == 'Excellent'} ? '#10b981' : (${latest.prediction == 'Good'} ? '#3b82f6' : (${latest.prediction == 'Average'} ? '#f59e0b' : '#ef4444'))">
-                            </circle>
+                        <svg class="gauge-svg" viewBox="0 0 100 100">
+                            <!-- Background Circle -->
+                            <circle class="gauge-circle-bg" cx="50" cy="50" r="40"></circle>
+                            <!-- Foreground Progress -->
+                            <circle class="gauge-circle-progress" cx="50" cy="50" r="40" 
+                                    style="stroke: var(--primary);" 
+                                    th:style="'stroke: ' + (${p.overall} >= 85 ? 'var(--primary)' : (${p.overall} >= 70 ? 'var(--success)' : (${p.overall} >= 50 ? 'var(--warning)' : 'var(--danger)'))) + ';'"
+                                    th:attr="stroke-dasharray=${(2 * 3.14159 * 40)}, stroke-dashoffset=${(2 * 3.14159 * 40) * (1 - (p.overall / 100.0))}"></circle>
                         </svg>
                         <div class="gauge-text-overlay">
-                            <span class="gauge-val-num" th:text="${#numbers.formatDecimal(latest.overall, 1, 1)} + '%'">92%</span>
-                            <span class="gauge-val-lbl">Composite</span>
-                        </div>
-                    </div>
-
-                    <!-- Metrics Details Panel -->
-                    <div style="flex: 1; min-width: 250px;">
-                        <h4 style="font-weight: 700; margin-bottom: 0.25rem;">Performance Status:</h4>
-                        
-                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-                            <span th:text="${latest.prediction}" 
-                                  class="role-badge" 
-                                  th:classappend="${latest.prediction == 'Excellent'} ? 'role-student' : (${latest.prediction == 'Good'} ? 'btn-success' : (${latest.prediction == 'Average'} ? 'btn-secondary' : 'role-admin pulse-danger-badge'))"
-                                  style="font-size: 1.1rem; padding: 0.4rem 1.2rem; font-weight:800; border-radius: 20px;">
-                                Excellent
-                            </span>
-                            
-                            <!-- Visual status indicator dots (Feature 1) -->
-                            <div class="indicators-row" th:if="${latest.prediction == 'Excellent'}" style="color: #10b981;">🟢🟢🟢🟢🟢</div>
-                            <div class="indicators-row" th:if="${latest.prediction == 'Good'}" style="color: #3b82f6;">🟢🟢🟢🟢</div>
-                            <div class="indicators-row" th:if="${latest.prediction == 'Average'}" style="color: #f59e0b;">🟡🟡🟡</div>
-                            <div class="indicators-row" th:if="${latest.prediction == 'At Risk'}" style="color: #ef4444;">🔴🔴</div>
-                        </div>
-
-                        <div class="profile-detail">
-                            <span>Composite Score:</span>
-                            <span th:text="${#numbers.formatDecimal(latest.overall, 1, 1)} + '%'">92%</span>
-                        </div>
-
-                        <div class="profile-detail">
-                            <span>Prediction Confidence:</span>
-                            <!-- Mock confidence score based on overall grade rating -->
-                            <span th:text="${latest.overall >= 85 ? '97% (High)' : (latest.overall >= 70 ? '91% (Normal)' : '84% (Moderate)')}">95% (High)</span>
-                        </div>
-
-                        <div class="profile-detail">
-                            <span>Computed Date:</span>
-                            <span th:text="${latest.id != null ? 'Active' : 'Today'}">Active</span>
+                            <span class="gauge-val-num" th:text="${#numbers.formatDecimal(p.overall, 1, 1)}">0.0</span>
+                            <span class="gauge-val-lbl">SCORE</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Input Component stats breakdown -->
-                <h4 style="font-weight: 800; margin-top: 2rem; margin-bottom: 1rem; color: var(--text-primary);">Metric Breakdown</h4>
-                <div class="stats-row">
-                    <div class="stat-box" style="border-left: 3px solid var(--primary); padding: 1rem;">
-                        <span class="stat-title" style="font-size: 0.75rem;">Exam Score Avg</span>
-                        <span class="stat-value" th:text="${latest.marks} + '%'" style="font-size: 1.4rem;">0%</span>
-                    </div>
-                    <div class="stat-box" style="border-left: 3px solid var(--success); padding: 1rem;">
-                        <span class="stat-title" style="font-size: 0.75rem;">Attendance %</span>
-                        <span class="stat-value" th:text="${latest.attendance} + '%'" style="font-size: 1.4rem;">0%</span>
-                    </div>
-                    <div class="stat-box" style="border-left: 3px solid var(--warning); padding: 1rem;">
-                        <span class="stat-title" style="font-size: 0.75rem;">Assignment %</span>
-                        <span class="stat-value" th:text="${latest.assignmentMarks} + '%'" style="font-size: 1.4rem;">0%</span>
-                    </div>
-                    <div class="stat-box" style="border-left: 3px solid var(--danger); padding: 1rem;">
-                        <span class="stat-title" style="font-size: 0.75rem;">Quiz Avg %</span>
-                        <span class="stat-value" th:text="${latest.quizMarks} + '%'" style="font-size: 1.4rem;">0%</span>
+                <div style="margin-top: 1.5rem;">
+                    <div style="font-size: 0.88rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Final Determined Status</div>
+                    <div style="font-family: var(--font-heading); font-size: 2.5rem; margin-top: 0.25rem; line-height: 1.2;"
+                         th:style="'font-family: var(--font-heading); font-size: 2.5rem; margin-top: 0.25rem; line-height: 1.2; color: ' + (${p.prediction} == 'Excellent' ? 'var(--primary)' : (${p.prediction} == 'Good' ? 'var(--success)' : (${p.prediction} == 'Average' ? 'var(--warning)' : 'var(--danger)'))) + ';'"
+                         th:text="${p.prediction}">Rating</div>
+                </div>
+                
+                <div style="margin-top: 2.5rem; background: var(--bg-surface-alt); padding: 1.5rem; border-radius: var(--radius-md); text-align: left;">
+                    <h4 style="margin-bottom: 1rem; color: var(--text-primary); font-family: var(--font-heading);">Variables Examined in the Model:</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem;">
+                        <div style="text-align: center; border-right: 1px solid var(--border); padding-right: 1rem;">
+                            <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Exams Average</span>
+                            <div style="font-weight: 700; color: var(--text-primary); font-size: 1.2rem;" th:text="${#numbers.formatDecimal(p.marks, 1, 1)} + '%'">0%</div>
+                        </div>
+                        <div style="text-align: center; border-right: 1px solid var(--border); padding-right: 1rem;">
+                            <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Attendance</span>
+                            <div style="font-weight: 700; color: var(--text-primary); font-size: 1.2rem;" th:text="${#numbers.formatDecimal(p.attendance, 1, 1)} + '%'">0%</div>
+                        </div>
+                        <div style="text-align: center; border-right: 1px solid var(--border); padding-right: 1rem;">
+                            <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Assignments</span>
+                            <div style="font-weight: 700; color: var(--text-primary); font-size: 1.2rem;" th:text="${#numbers.formatDecimal(p.assignmentMarks, 1, 1)} + '%'">0%</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Quizzes</span>
+                            <div style="font-weight: 700; color: var(--text-primary); font-size: 1.2rem;" th:text="${#numbers.formatDecimal(p.quizMarks, 1, 1)} + '%'">0%</div>
+                        </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- AI Recommendations Panel (Feature 1) -->
-                <div style="background-color: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border); margin-top: 2.5rem;">
-                    <h3 style="font-weight: 800; margin-bottom: 1rem; color: var(--text-primary); font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
-                        💡 Custom AI Recommendations
-                    </h3>
-                    
-                    <ul style="list-style-type: none; padding-left: 0; display: flex; flex-direction: column; gap: 0.75rem;">
-                        <!-- Recommendation 1: Attendance -->
-                        <li th:if="${latest.attendance < 75}" style="font-weight:600; color: var(--text-secondary);">
-                            ⚠️ <strong>Attendance Warning:</strong> Keep maintaining attendance above 75% (currently <span th:text="${latest.attendance}"></span>%). Regularly attend classes to prevent academic probation.
-                        </li>
-                        <li th:if="${latest.attendance >= 75}" style="font-weight:600; color: var(--text-secondary);">
-                            ✔ <strong>Attendance Standing:</strong> Keep maintaining high attendance (currently <span th:text="${latest.attendance}"></span>%). Excellent presence supports core topic comprehension.
-                        </li>
-
-                        <!-- Recommendation 2: Assignments -->
-                        <li th:if="${latest.assignmentMarks < 70}" style="font-weight:600; color: var(--text-secondary);">
-                            ⚠️ <strong>Assignment Alert:</strong> Complete all assignments on time. Review grading criteria and request tutor feedback to resolve submission mistakes.
-                        </li>
-                        <li th:if="${latest.assignmentMarks >= 70}" style="font-weight:600; color: var(--text-secondary);">
-                            ✔ <strong>Assignment Standing:</strong> Excellent homework quality. Keep tracking project submissions and review deadlines.
-                        </li>
-
-                        <!-- Recommendation 3: Quizzes -->
-                        <li th:if="${latest.quizMarks < 70}" style="font-weight:600; color: var(--text-secondary);">
-                            ⚠️ <strong>Quiz Warning:</strong> Practice quizzes weekly. Use chapter summaries and self-tests to consolidate programming syntax concepts.
-                        </li>
-                        <li th:if="${latest.quizMarks >= 70}" style="font-weight:600; color: var(--text-secondary);">
-                            ✔ <strong>Quiz Standing:</strong> Good quiz scores. Maintain your weekly preparation to excel in quick recall tasks.
-                        </li>
-
-                        <!-- Recommendation 4: Overall Prediction -->
-                        <li th:if="${latest.prediction == 'At Risk'}" style="font-weight:700; color: var(--danger);">
-                            🚨 <strong>Action Plan:</strong> Your academic standings indicate high risk. Schedule an advisor counseling session immediately.
-                        </li>
-                        <li th:if="${latest.prediction == 'Excellent'}" style="font-weight:700; color: var(--success);">
-                            🏆 <strong>Academic Standing:</strong> Outstanding composite standing. Explore extracurricular workshops and coding competitions to challenge your abilities.
-                        </li>
-                    </ul>
-                </div>
+            <div th:if="${p == null}" style="color: var(--text-muted); padding: 3rem;">
+                <p>Data model could not be generated. Missing crucial components.</p>
             </div>
         </div>
     </main>
-
+    
+    <script>
+        // Optional: Animate progress circle smoothly on load
+        document.addEventListener("DOMContentLoaded", () => {
+            const circle = document.querySelector('.gauge-circle-progress');
+            if (circle) {
+                const finalOffset = circle.getAttribute('stroke-dashoffset');
+                const dasharray = circle.getAttribute('stroke-dasharray');
+                // start at 0
+                circle.style.strokeDashoffset = dasharray;
+                
+                // animate to final
+                setTimeout(() => {
+                    circle.style.transition = 'stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1)';
+                    circle.style.strokeDashoffset = finalOffset;
+                }, 100);
+            }
+        });
+    </script>
 </body>
 </html>

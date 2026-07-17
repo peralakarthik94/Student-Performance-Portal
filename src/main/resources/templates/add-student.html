@@ -1,78 +1,69 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Add or edit a student record.">
     <title>Manage Student - Student Performance Portal</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/main.js}" defer></script>
 </head>
 <body>
-
-    <!-- Header Navigation -->
     <nav class="navbar">
         <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
+        <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
         <div class="nav-links">
-            <a href="/" class="nav-link">Home</a>
-            <a sec:authorize="hasRole('ADMIN')" href="/viewStudents" class="nav-link">Students</a>
-            <a sec:authorize="hasRole('ADMIN')" href="/viewMarks" class="nav-link">Marks</a>
-            
-            <div class="nav-profile" sec:authorize="isAuthenticated()">
-                <span sec:authorize="hasRole('ADMIN')" class="role-badge role-admin">Admin</span>
-                <span sec:authorize="hasRole('STUDENT')" class="role-badge role-student">Student</span>
-                <span sec:authentication="name" style="font-weight:600; font-size:0.9rem;">User</span>
+            <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+            <a href="/viewStudents" class="nav-link">Students</a>
+            <a href="/viewMarks" class="nav-link">Marks</a>
+            <a href="/attendance" class="nav-link">Attendance</a>
+            <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
+            <div class="nav-profile">
+                <span class="role-badge role-admin">Admin</span>
+                <span th:text="${currentAdminName != null ? currentAdminName : 'Administrator'}" style="font-weight:600; font-size:0.85rem; color: #faf8f1;"></span>
             </div>
-            
-            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-secondary btn-sm" style="border:none; cursor:pointer;">Logout</button>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm" style="border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
             </form>
         </div>
     </nav>
-
-    <!-- Main Content -->
     <main class="main-content">
-        <div class="form-container">
-            <div class="card">
-                <h1 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary);" th:text="${student.id != null} ? '✏️ Edit Student Profile' : '➕ Add Student Profile'">Add Student</h1>
-                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">Enter the student's personal and academic details below.</p>
-                
-                <form th:action="@{/saveStudent}" th:object="${student}" method="post">
-                    <input type="hidden" th:field="*{id}">
-
-                    <div class="form-group">
-                        <label for="name">Full Name</label>
-                        <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="e.g., John Doe" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="email">Email Address</label>
-                        <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="e.g., john.doe@school.com" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="password">Portal Password</label>
-                        <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="Choose a temporary password" required>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label for="department">Department</label>
-                            <input type="text" id="department" th:field="*{department}" class="form-control" placeholder="e.g., Computer Science" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="year">Academic Year</label>
-                            <input type="number" id="year" th:field="*{year}" min="1" max="5" class="form-control" placeholder="e.g., 3" required>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
-                        <button type="submit" class="btn btn-primary" style="flex: 1;">Save Student</button>
-                        <a href="/viewStudents" class="btn btn-secondary" style="flex: 1;">Cancel</a>
-                    </div>
-                </form>
+        <div class="page-header">
+            <div class="page-header-text">
+                <h1 th:text="${student.id == null ? 'Register New Student' : 'Edit Student Profile'}">Manage Student</h1>
+                <p>Fill in the required academic and personal information below.</p>
             </div>
+            <a href="/viewStudents" class="btn btn-secondary">← Back to Directory</a>
         </div>
+        <form th:action="@{/saveStudent}" th:object="${student}" method="post" class="form-container">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-group">
+                <label for="name">Student Full Name</label>
+                <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="Enter student name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="student@example.com" required>
+            </div>
+            <div class="form-group" th:if="${student.id == null}">
+                <label for="password">Account Password</label>
+                <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="Set temporary password" required minlength="6">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <input type="text" id="department" th:field="*{department}" class="form-control" placeholder="e.g. Computer Science" required>
+                </div>
+                <div class="form-group">
+                    <label for="year">Academic Year</label>
+                    <input type="number" id="year" th:field="*{year}" class="form-control" placeholder="e.g. 1" min="1" max="5" required>
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <a href="/viewStudents" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="flex: 2;" th:text="${student.id == null ? 'Register Student' : 'Update Student'}">Save</button>
+            </div>
+        </form>
     </main>
-
 </body>
 </html>

@@ -3,52 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Quiz - Student Performance Portal</title>
+    <meta name="description" content="View my quiz scores.">
+    <title>My Quizzes - Student Performance Portal</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/main.js}" defer></script>
 </head>
-
 <body>
 
     <nav class="navbar">
         <a href="/" class="nav-brand">🎓 Student Performance Portal</a>
-
+        <button class="nav-hamburger" aria-label="Toggle navigation">☰</button>
         <div class="nav-links">
             <a href="/" class="nav-link">Home</a>
             <a href="/performance" class="nav-link">Report Card</a>
-
-            <!-- Theme Toggle -->
+            <a href="/myProfile" class="nav-link">My Profile</a>
             <button id="themeToggle" class="theme-switcher" title="Switch Theme">🌓</button>
-
             <div class="nav-profile" sec:authorize="isAuthenticated()">
                 <span class="role-badge role-student">Student</span>
-                <span sec:authentication="name" style="font-weight:700; font-size:0.9rem;">User</span>
+                <span sec:authentication="name" style="font-weight:600; font-size:0.85rem; color: #faf8f1;">User</span>
             </div>
-
             <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                <button type="submit" class="btn btn-secondary btn-sm" style="border-color: rgba(250,248,241,0.2); color: #faf8f1; background: rgba(250,248,241,0.08);">Logout</button>
             </form>
         </div>
     </nav>
 
-    <div class="main-content">
-        <div style="margin-bottom: 2rem;">
-            <h1>📝 My Quiz Marks</h1>
-            <p style="color: var(--text-secondary); font-weight: 500;">Review your quiz scores, total milestones, and percentage ratio.</p>
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-header-text">
+                <h1>My Quiz Scores</h1>
+                <p>Track your pop quizzes and short milestone results.</p>
+            </div>
+            <a href="/" class="btn btn-primary">← Back to Dashboard</a>
         </div>
 
-        <!-- Filter & Search Section -->
         <div class="table-actions">
             <div class="search-box">
-                <svg class="search-icon-svg" viewBox="0 0 20 20">
-                    <path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/>
-                </svg>
-                <input type="text" 
-                       class="search-input" 
-                       placeholder="Instant search by quiz title...">
+                <svg class="search-icon-svg" viewBox="0 0 20 20"><path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/></svg>
+                <input type="text" class="search-input" placeholder="Search quizzes...">
             </div>
-            
-            <a href="/myQuiz" class="btn btn-secondary btn-sm">Reset View</a>
         </div>
 
         <div class="table-responsive">
@@ -56,32 +49,30 @@
                 <thead>
                     <tr>
                         <th>Quiz Title</th>
-                        <th style="text-align: center; width: 150px;">Marks Obtained</th>
-                        <th style="text-align: center; width: 150px;">Total Marks</th>
-                        <th style="text-align: center; width: 220px;">Percentage</th>
+                        <th style="text-align: center; width: 150px;">Score</th>
+                        <th style="text-align: center; width: 150px;">Maximum</th>
+                        <th style="text-align: center; width: 200px;">Percentage</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="q : ${quiz}">
+                    <tr th:each="q : ${myQuizzes}">
                         <td th:text="${q.title}" style="font-weight: 700;"></td>
                         <td th:text="${q.marksObtained}" style="text-align: center; font-weight: 700;"></td>
                         <td th:text="${q.maxMarks}" style="text-align: center; font-weight: 700;"></td>
                         <td style="text-align: center;">
                             <span th:text="${#numbers.formatDecimal(q.percentage, 1, 1)} + '%'" style="font-weight: 700;"></span>
-                            <div class="progress-bar-container" style="max-width: 160px; margin: 0.25rem auto 0;">
+                            <div class="progress-bar-container" style="max-width: 140px; margin: 0.25rem auto 0;">
                                 <div class="progress-bar-fill" th:style="'width: ' + ${q.percentage} + '%'"></div>
                             </div>
                         </td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(quiz)}">
-                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">
-                            No quiz marks logged yet.
-                        </td>
+                    <tr th:if="${#lists.isEmpty(myQuizzes)}">
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">No quizzes logged for you yet.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
-    </div>
+    </main>
 
 </body>
 </html>
